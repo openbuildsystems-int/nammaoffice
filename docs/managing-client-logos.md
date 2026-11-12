@@ -107,19 +107,27 @@ the client logo row.
 ## For developers
 
 **In production the admin page is the source of truth.** Logos added through
-it live in a Vercel Blob store, along with the list itself.
+it live on the Hostinger persistent volume, with their list in
+`/srv/nammaoffice-production-data/clients/manifest.json`. The container sees
+this directory as `/data/clients`, configured through `CLIENT_DATA_DIR`.
+Processed images use immutable URLs under `/media/clients/`; original uploads
+remain private. Keep this volume when replacing the application container.
 
-`lib/data/clients.json` in the repository is a fallback, used only if Blob is
-unreachable, so that the wall degrades to an older list rather than rendering
-empty. Keep it roughly current: regenerate with
+`lib/data/clients.json` in the repository is a rendering fallback if the disk
+manifest is missing or unreadable. A corrupt manifest blocks edits instead of
+silently replacing existing data. Keep the committed fallback roughly current:
+regenerate with
 `python3 scripts/build-client-logos.py`, which rebuilds it and the images in
 `public/images/clients/` from the artwork in `client-logos/`. That script does
 not run in CI, because its output would not match what the admin page has
 saved.
 
-Locally there is no Blob token, so the admin writes plain files into the
-repository instead: exactly the changes you would commit by hand. Do not copy
-the production Blob token into `.env.local`, or your dev server will edit the
-live site.
+Locally the admin writes to `.local/clients` by default. These files are not
+committed to Git and do not change the live site. Set `CLIENT_DATA_DIR` only to
+an appropriate local data directory. To promote local artwork, upload it through
+the production admin or use the committed fallback generation process deliberately.
+
+See [the Hostinger migration guide](hostinger-migration.md) for backups,
+deployment and recovery instructions.
 
 Do not hand-edit `lib/data/clients.ts`; it only declares the types.

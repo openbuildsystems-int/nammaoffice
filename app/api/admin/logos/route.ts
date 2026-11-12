@@ -84,10 +84,8 @@ export async function POST(request: Request) {
   }
 
   const ext = (file.name.match(/\.([a-z0-9]+)$/i)?.[1] || "png").toLowerCase();
-  // Use what was actually stored, not what we were about to store. In
-  // production the image goes to Blob and gets a different URL, so replying
-  // with the local path made the new card render as a broken image until the
-  // page was reloaded.
+  // The store assigns an immutable media URL. Return that saved URL so the
+  // new card can display immediately without a page reload.
   let stored;
   try {
     stored = await saveLogo(entry, result.webp, {

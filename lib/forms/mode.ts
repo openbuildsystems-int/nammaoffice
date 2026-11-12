@@ -3,7 +3,7 @@
  * Zoho headlessly via the API routes) and embedding the Zoho form itself in an
  * iframe on the page.
  *
- * Controlled by the `FORMS_MODE` env var (server-side, read at request time):
+ * Controlled by the server-side `FORMS_MODE` env var:
  *   - "custom" (default) → render the custom <XForm /> component
  *   - "embed"            → render the Zoho form in an iframe (ZohoFormEmbed)
  *
@@ -12,8 +12,8 @@
  * back to the custom component so a page never renders blank.
  *
  * These are server-only env vars (not NEXT_PUBLIC) - read in the server-
- * component form pages. Changing them needs a dev-server restart (or, on
- * Vercel, a redeploy) to take effect.
+ * component form pages. These pages are prerendered in production, so changing
+ * the mode or public iframe URLs requires rebuilding the Hostinger image.
  */
 
 export type FormKey =

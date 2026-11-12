@@ -10,7 +10,7 @@ import type { Client } from "./clients";
  * site was rebuilt. Going through the store means the page can be regenerated
  * on demand: the admin calls revalidatePath("/") after every change.
  *
- * The store falls back to the committed list whenever Blob is empty or
- * unreachable, so the wall cannot render blank.
+ * Rendering falls back to the committed list if the disk manifest is missing
+ * or unreadable. An intentionally empty manifest remains empty.
  */
 export const getClients = (): Promise<Client[]> => readClients();
