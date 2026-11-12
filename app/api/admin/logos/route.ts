@@ -79,7 +79,7 @@ export async function POST(request: Request) {
 
   if (!canWrite) {
     return NextResponse.json({
-      error: "Saving is only wired up for local development so far. Run this on localhost, or ask for the production storage step to be finished.",
+      error: "Client logo storage is not configured. Please contact the site administrator.",
     }, { status: 501 });
   }
 
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   if (!(await authed())) return denied();
   if (!canWrite) {
-    return NextResponse.json({ error: "Removing is only wired up for local development so far." }, { status: 501 });
+    return NextResponse.json({ error: "Client logo storage is not configured." }, { status: 501 });
   }
   const { id } = await request.json().catch(() => ({ id: "" }));
   if (!id || typeof id !== "string") {

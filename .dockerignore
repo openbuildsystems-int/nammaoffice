@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.env*
+.local
+.vercel
+.playwright-mcp
+client-logos
+*.png
+docs
+tests

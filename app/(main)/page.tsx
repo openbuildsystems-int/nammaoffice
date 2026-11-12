@@ -9,6 +9,9 @@ import { AmenitiesShowcase } from "@/components/sections/AmenitiesShowcase";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationSchema } from "@/lib/schemas";
 
+// The persistent client list is runtime data, including after a container restart.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };

@@ -1,13 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: process.cwd(),
+  outputFileTracingExcludes: { "/*": ["./.env*", "./.local/**/*", "./client-logos/**/*", "./tests/**/*"] },
+  turbopack: { root: process.cwd() },
   images: {
     formats: ["image/webp", "image/avif"],
     deviceSizes: [320, 640, 768, 1024, 1280, 1536],
     remotePatterns: [
       { protocol: "https", hostname: "images.pexels.com", pathname: "/**" },
-      // Client logos added through /admin/logos are stored in Vercel Blob.
-      { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/**" },
     ],
   },
   trailingSlash: false,
