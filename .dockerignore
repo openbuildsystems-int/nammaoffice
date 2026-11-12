@@ -9,3 +9,6 @@ client-logos
 *.png
 docs
 tests
+.github
+source.tgz
+source-manifest.json

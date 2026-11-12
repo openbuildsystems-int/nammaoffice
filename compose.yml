@@ -1,7 +1,7 @@
 name: nammaoffice-production
 services:
   web:
-    image: nammaoffice-production:20261112
+    image: ${WEBSITE_IMAGE:-nammaoffice-production:20261112}
     build:
       context: .
       target: web
