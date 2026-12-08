@@ -14,6 +14,7 @@ import { cities, locations } from "@/lib/data/locations";
 import {
   BOOKING_CENTRES_NOT_IN_ZOHO,
   getBookingRooms,
+  getGatePassZohoVenue,
 } from "@/lib/data/zoho-venues";
 import { scrollToFirstError } from "@/lib/forms/scrollToFirstError";
 import { isValidEmail, phoneDigits } from "@/lib/forms/validators";
@@ -68,7 +69,7 @@ const ALL_VENUE_GROUPS = cities
 // instead of letting customers pick a non-TIDEL centre and getting
 // confused at reception.
 const GATE_PASS_VENUE_OPTIONS = locations
-  .filter((l) => l.slug === "tidel-neo")
+  .filter((l) => getGatePassZohoVenue(`${l.city}/${l.slug}`))
   .map((l) => ({
     value: `${l.city}/${l.slug}`,
     label: `${l.name} - ${l.city.charAt(0).toUpperCase() + l.city.slice(1)}`,

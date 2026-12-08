@@ -1,8 +1,10 @@
+import { cityNames } from "@/lib/data/locations";
+
 export const BRAND = {
   name: "NammaOffice",
   tagline: "Your Workspace, Your City, Your Community",
   description:
-    "Premium coworking spaces, private cabins, managed offices, and meeting halls across Salem, Trichy, Tirupur, Erode and Hosur.",
+    `Premium coworking spaces, private cabins, managed offices, and meeting halls across ${cityNames}.`,
   phone: process.env.NEXT_PUBLIC_PHONE_NUMBER || "+91 9092109213",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919092109213",
   email: "info@nammaoffice.com",

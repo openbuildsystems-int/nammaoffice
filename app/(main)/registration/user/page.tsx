@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/registration/user" },
   title: "User Registration",
   description:
-    "Register as a NammaOffice member or visitor. Quick onboarding for access to our centres across Salem, Trichy, and Tirupur.",
+    "Register as a NammaOffice member or visitor. Quick onboarding for access to our centres across Tamil Nadu.",
 };
 
 export default function UserRegistrationPage() {

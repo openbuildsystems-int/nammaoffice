@@ -18,6 +18,7 @@ import { LocationHeroStrip, LocationInsideGallery } from "@/components/sections/
 import { Reveal } from "@/components/ui/Reveal";
 import { locations, getCity, getLocation } from "@/lib/data/locations";
 import { getAmenities } from "@/lib/data/amenities";
+import { getBookingRooms } from "@/lib/data/zoho-venues";
 import { googleMapsUrl, whatsappUrl, formatPhone } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { localBusinessSchema, breadcrumbSchema } from "@/lib/schemas";
@@ -72,6 +73,7 @@ export default async function LocationPage({ params }: Props) {
   if (!city || !location || location.city !== citySlug) notFound();
 
   const amenityList = getAmenities(location.amenities);
+  const hasBookingRooms = getBookingRooms(`${location.city}/${location.slug}`).length > 0;
   const directionsUrl = googleMapsUrl(location.address);
   const waUrl = whatsappUrl(
     formatPhone(location.phone),
@@ -155,7 +157,7 @@ export default async function LocationPage({ params }: Props) {
             )}
 
             {/* Amenities */}
-            <Reveal>
+            {amenityList.length > 0 && <Reveal>
               <h2 className="font-display text-2xl text-[var(--color-navy)] mb-5">
                 Amenities at this centre
               </h2>
@@ -181,7 +183,7 @@ export default async function LocationPage({ params }: Props) {
                   </div>
                 ))}
               </div>
-            </Reveal>
+            </Reveal>}
 
             {/* Operating hours + Nearby */}
             <Reveal>
@@ -189,10 +191,10 @@ export default async function LocationPage({ params }: Props) {
                 <div>
                   <h2 className="font-display text-xl text-[var(--color-navy)] mb-3 inline-flex items-center gap-2">
                     <Clock className="w-5 h-5 text-[var(--color-gold-deep)]" strokeWidth={1.75} />
-                    Operating hours
+                    {location.operatingHours ? "Operating hours" : "Plan your visit"}
                   </h2>
                   <p className="text-[14.5px] text-[var(--color-ink-secondary)]">
-                    {location.operatingHours}
+                    {location.operatingHours ?? "Please contact our team to confirm visiting hours and workspace availability."}
                   </p>
                 </div>
 
@@ -278,11 +280,13 @@ export default async function LocationPage({ params }: Props) {
 
                 <div className="flex flex-col gap-2 pt-2">
                   <Link
-                    href="/bookings"
+                    href={hasBookingRooms ? "/bookings" : `tel:${formatPhone(location.phone)}`}
                     className="inline-flex items-center justify-center gap-1.5 h-11 px-5 text-[14px] font-semibold rounded-full bg-[var(--color-gold)] text-[var(--color-navy-deep)] hover:bg-[var(--color-gold-deep)] hover:text-white transition-colors shadow-[var(--shadow-cta)]"
                   >
-                    <CalendarCheck className="w-4 h-4" strokeWidth={2} />
-                    Book this centre
+                    {hasBookingRooms
+                      ? <CalendarCheck className="w-4 h-4" strokeWidth={2} />
+                      : <Phone className="w-4 h-4" strokeWidth={2} />}
+                    {hasBookingRooms ? "Book this centre" : "Call to enquire"}
                   </Link>
 
                   {gatePassUrl && (

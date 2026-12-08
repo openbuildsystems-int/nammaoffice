@@ -1,5 +1,5 @@
 import { BRAND } from "@/lib/constants";
-import { cities, locations } from "@/lib/data/locations";
+import { cityNames, cities, locations } from "@/lib/data/locations";
 import { formatPhone } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
@@ -83,7 +83,7 @@ export function Footer() {
               Ready to claim your space?
             </h2>
             <p className="mt-3 text-[15px] text-white/65 max-w-xl leading-relaxed">
-              Book a meeting hall, request a gate pass, or talk to us about a managed office across Salem, Trichy, Tirupur, Erode, or Hosur.
+              Book a meeting hall, request a gate pass, or talk to us about a managed office across {cityNames}.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">

@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { locations } from "@/lib/data/locations";
+import { cities, locations } from "@/lib/data/locations";
 import { fadeUp } from "@/lib/motion";
 
 /**
- * Centres bento grid (ported from Elevate). 10 centres from
+ * Centres bento grid (ported from Elevate). Centres from
  * lib/data/locations laid out in a 12-col asymmetric grid. Each card
  * pairs an Elevate-pooled photograph with the centre's real name and
  * full address, and links to the centre's detail page.
@@ -23,7 +23,7 @@ const bentoImages = [
   "/images/elevate/bento-facade.jpg",
 ];
 
-// 10 layout slots in 12-col grid order - sums per row to 12 where possible.
+// Layout slots in 12-col grid order - sums per row to 12 where possible.
 // Designed so the largest "anchor" card breaks the rhythm on row 1.
 const layoutSlots: { span: string; aspect: string }[] = [
   { span: "md:col-span-7", aspect: "aspect-[16/10]" }, // 0 - flagship
@@ -36,15 +36,13 @@ const layoutSlots: { span: string; aspect: string }[] = [
   { span: "md:col-span-4", aspect: "aspect-[4/3]" },   // 7
   { span: "md:col-span-8", aspect: "aspect-[16/9]" },  // 8 - wide
   { span: "md:col-span-4", aspect: "aspect-[4/3]" },   // 9
+  { span: "md:col-span-6", aspect: "aspect-[16/9]" },  // 10
+  { span: "md:col-span-6", aspect: "aspect-[16/9]" },  // 11
 ];
 
-const cityLabel: Record<string, string> = {
-  salem: "Salem",
-  trichy: "Trichy",
-  tirupur: "Tirupur",
-  erode: "Erode",
-  hosur: "Hosur",
-};
+const cityLabel: Record<string, string> = Object.fromEntries(
+  cities.map((city) => [city.slug, city.name]),
+);
 
 interface LocationsShowcaseProps {
   /** Hide the "View all centres" affordance - useful when the bento is
@@ -78,8 +76,8 @@ export function LocationsShowcase({
               className="display text-[40px] md:text-[64px] max-w-[18ch]"
               style={{ color: "var(--ink)" }}
             >
-              {locations.length === 10 ? "Ten" : locations.length} centres.{" "}
-              {totalCities === 5 ? "Five" : totalCities} cities.{" "}
+              {locations.length} centres.{" "}
+              {totalCities} cities.{" "}
               <span className="display-italic">One ecosystem.</span>
             </motion.h2>
           </div>
@@ -100,7 +98,9 @@ export function LocationsShowcase({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5">
           {locations.map((loc, i) => {
             const slot = layoutSlots[i] ?? layoutSlots[layoutSlots.length - 1];
-            const img = bentoImages[i % bentoImages.length];
+            const img = loc.images.length > 0
+              ? bentoImages[i % bentoImages.length]
+              : "/images/logo.png";
             const displayName =
               nameCounts[loc.name] > 1
                 ? `${cityLabel[loc.city] ?? loc.city} ${loc.name}`
@@ -128,18 +128,20 @@ export function LocationsShowcase({
                   <div className={`relative ${slot.aspect} overflow-hidden`}>
                     <Image
                       src={img}
-                      alt={`${loc.name}, ${cityLabel[loc.city] ?? loc.city}`}
+                      alt={loc.images.length > 0 ? `${loc.name}, ${cityLabel[loc.city] ?? loc.city}` : "NammaOffice"}
                       fill
                       sizes="(min-width: 768px) 50vw, 100vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      className={loc.images.length > 0
+                        ? "object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        : "object-contain p-12 md:p-16 bg-[var(--color-surface-alt)]"}
                     />
-                    <div
+                    {loc.images.length > 0 && <div
                       className="absolute inset-0"
                       style={{
                         background:
                           "linear-gradient(to top, rgba(14,14,14,0.55) 0%, rgba(14,14,14,0) 50%)",
                       }}
-                    />
+                    />}
                     <div
                       className="absolute top-4 left-4 eyebrow px-2.5 py-1 rounded-full border border-white/15"
                       style={{
@@ -161,7 +163,7 @@ export function LocationsShowcase({
                           {displayName}
                         </h3>
                         <p
-                          className="mt-2 text-[13px] leading-[1.55] line-clamp-2"
+                          className="mt-2 text-[13px] leading-[1.55]"
                           style={{ color: "var(--ink-muted)" }}
                         >
                           {loc.address}

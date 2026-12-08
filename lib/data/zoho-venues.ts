@@ -90,6 +90,8 @@ export const BOOKING_CENTRES_NOT_IN_ZOHO: ReadonlySet<string> = new Set([
   "salem/ipod",
   "trichy/asha-grand",
   "hosur/sipcot-phase-2",
+  "salem/ss-towers",
+  "karaikudi/tidel-neo",
 ]);
 
 export function getBookingRooms(centreKey: string): ZohoRoom[] {

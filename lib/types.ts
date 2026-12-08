@@ -11,8 +11,8 @@ export interface Location {
   mapQuery?: string;
   phone: string;
   email: string;
-  coordinates: { lat: number; lng: number };
-  operatingHours: string;
+  coordinates?: { lat: number; lng: number };
+  operatingHours?: string;
   description: string;
   amenities: string[];
   workspaceTypes: WorkspaceSlug[];
@@ -23,7 +23,7 @@ export interface Location {
   seoDescription: string;
 }
 
-export type CitySlug = "salem" | "trichy" | "tirupur" | "erode" | "hosur";
+export type CitySlug = "salem" | "trichy" | "tirupur" | "erode" | "hosur" | "karaikudi";
 
 export interface City {
   slug: CitySlug;

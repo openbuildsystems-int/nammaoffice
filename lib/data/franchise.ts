@@ -1,3 +1,5 @@
+import { cities, locations } from "@/lib/data/locations";
+
 export interface FranchiseBenefit {
   icon: string;
   title: string;
@@ -31,7 +33,7 @@ export const franchiseBenefits: FranchiseBenefit[] = [
     icon: "/icons/brand.svg",
     title: "Proven Brand",
     description:
-      "Leverage the established NammaOffice brand and operating model - proven across 10 centres in 5 Tamil Nadu cities.",
+      `Build on the established NammaOffice brand and operating model across ${locations.length} centres in ${cities.length} Tamil Nadu cities.`,
   },
   {
     icon: "/icons/roi.svg",

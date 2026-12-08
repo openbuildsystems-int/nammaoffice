@@ -36,6 +36,8 @@ export function LocationHeroStrip(props: BaseProps) {
   const close = useCallback(() => setOpenAt(null), []);
   const slides = buildSlides({ images, locationName, cityName });
 
+  if (images.length === 0) return null;
+
   return (
     <>
       <section className="content-width pb-10">

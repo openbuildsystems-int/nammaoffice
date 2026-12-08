@@ -7,14 +7,14 @@ export const cities: City[] = [
     name: "Salem",
     tagline: "Steel City's Premier Coworking Hub",
     description:
-      "Salem is one of Tamil Nadu's fastest-growing tier-2 cities, home to a thriving MSME ecosystem, textile industry, and a rapidly expanding IT corridor. NammaOffice has 6 centres strategically located across Salem's key business districts.",
+      "Salem is one of Tamil Nadu's fastest-growing tier-2 cities, home to a thriving MSME ecosystem, textile industry, and a rapidly expanding IT corridor. NammaOffice has 7 centres strategically located across Salem's key business districts.",
     seoContent:
-      "Looking for coworking space in Salem? NammaOffice offers premium coworking spaces, private cabins, meeting halls, and managed offices at 6 locations across Salem - Fairlands, Ramakrishna Road, Rajeshwari Towers, New Bus Stand, TIDEL NEO, and IPOD (Reliance Mega Mall). Flexible daily, monthly, and annual plans available.",
+      "Looking for coworking space in Salem? NammaOffice offers premium coworking spaces, private cabins, meeting halls, and managed offices at 7 locations across Salem - Fairlands, Ramakrishna Road, Rajeshwari Towers, New Bus Stand, TIDEL NEO, IPOD (Reliance Mega Mall), and SS Towers. Flexible daily, monthly, and annual plans available.",
     image: wix.ramakrishna,
-    centreCount: 6,
-    seoTitle: "Coworking Space in Salem | NammaOffice - 6 Centres",
+    centreCount: 7,
+    seoTitle: "Coworking Space in Salem | NammaOffice - 7 Centres",
     seoDescription:
-      "Premium coworking spaces in Salem at 6 locations. Private cabins, open desks, meeting halls, and managed offices. Book your workspace at NammaOffice Salem today.",
+      "Premium coworking spaces in Salem at 7 locations. Private cabins, open desks, meeting halls, and managed offices. Book your workspace at NammaOffice Salem today.",
   },
   {
     slug: "trichy",
@@ -72,6 +72,20 @@ export const cities: City[] = [
     seoDescription:
       "Premium coworking space in Hosur at Sipcot Phase II Industrial Complex. Private cabins, managed offices, meeting halls. Book your workspace at NammaOffice Hosur today.",
   },
+  {
+    slug: "karaikudi",
+    name: "Karaikudi",
+    tagline: "Find us at TIDEL NEO",
+    description:
+      "Find NammaOffice on the 2nd floor of TIDEL NEO in T. Soorakudi, Karaikudi. Contact our team to discuss your workspace requirements and arrange a visit.",
+    seoContent:
+      "Looking for NammaOffice in Karaikudi? Visit our centre on the 2nd floor of TIDEL NEO, T. Soorakudi, Karaikudi - 630002. Get directions below or contact our team for workspace availability and visiting hours.",
+    image: "",
+    centreCount: 1,
+    seoTitle: "NammaOffice Karaikudi | TIDEL NEO, T. Soorakudi",
+    seoDescription:
+      "Find NammaOffice at 2nd Floor, TIDEL NEO, T. Soorakudi, Karaikudi - 630002. View the address, get directions and contact our team.",
+  },
 ];
 
 export const locations: Location[] = [
@@ -80,8 +94,7 @@ export const locations: Location[] = [
     name: "Anushka Tower (Fairlands)",
     city: "salem",
     address:
-      "5th Floor, Anushka Tower, Brindavan Road, above LIC, opposite IBACO Icecream, Salem, Tamil Nadu - 636 016",
-    mapQuery: "Anushka Tower, Brindavan Road, Fairlands, Salem, Tamil Nadu 636016",
+      "5th Floor, Anushka Tower, Brindavan Road, Above LIC, Opposite IBACO Ice Cream, Salem, Tamil Nadu - 636016",
     phone: "+91 9092109213",
     email: "info@nammaoffice.com",
     coordinates: { lat: 11.6643, lng: 78.146 },
@@ -114,15 +127,14 @@ export const locations: Location[] = [
     nearbyFacilities: [],
     seoTitle: "Coworking Space at Anushka Tower, Fairlands, Salem | NammaOffice",
     seoDescription:
-      "NammaOffice Fairlands - 5th Floor, Anushka Tower, Brindavan Road, Salem. Premium coworking with private cabins, open desks, and meeting halls. Book today.",
+      "NammaOffice Fairlands, 5th Floor, Anushka Tower, Brindavan Road, Salem 636016. Coworking, private cabins, open desks and meeting halls.",
   },
   {
     slug: "ramakrishna-road",
     name: "Balaji Tower (Ramakrishna Road)",
     city: "salem",
     address:
-      "3rd Floor, Balaji Towers, 11, Ramakrishna Road, Seerangapalayam, Salem, Tamil Nadu - 636 007",
-    mapQuery: "Balaji Towers, Ramakrishna Road, Seerangapalayam, Salem, Tamil Nadu 636007",
+      "3rd Floor, Balaji Tower, New No. 83/4, Old No. 11, Ramakrishna Road, Salem - 636007",
     phone: "+91 9092109213",
     email: "info@nammaoffice.com",
     coordinates: { lat: 11.6712, lng: 78.1558 },
@@ -149,15 +161,14 @@ export const locations: Location[] = [
     nearbyFacilities: [],
     seoTitle: "Coworking Space at Balaji Towers, Ramakrishna Road, Salem | NammaOffice",
     seoDescription:
-      "NammaOffice Ramakrishna Road - Balaji Towers, 3rd Floor, Seerangapalayam, Salem. Premium coworking with private cabins, open desks, and meeting halls. Book today.",
+      "NammaOffice Balaji Tower, 3rd Floor, New No. 83/4 (Old No. 11), Ramakrishna Road, Salem 636007. Coworking, private cabins and meeting halls.",
   },
   {
     slug: "rajeshwari-towers",
     name: "Rajeshwari Towers",
     city: "salem",
     address:
-      "4th Floor, Rajeshwari Towers, 69/4, Ramakrishna Road, Seerangapalayam, Salem, Tamil Nadu - 636 007",
-    mapQuery: "Rajeshwari Towers, Ramakrishna Road, Seerangapalayam, Salem, Tamil Nadu 636007",
+      "4th Floor, Rajeshwari Towers, 69/4, Ramakrishna Road, Seerangapalayam, Salem, Tamil Nadu - 636007",
     phone: "+91 9092109213",
     email: "info@nammaoffice.com",
     coordinates: { lat: 11.6735, lng: 78.1503 },
@@ -190,7 +201,7 @@ export const locations: Location[] = [
     nearbyFacilities: [],
     seoTitle: "Coworking Space at Rajeshwari Towers, Salem | NammaOffice",
     seoDescription:
-      "NammaOffice Rajeshwari Towers - 4th Floor, 69/4 Ramakrishna Road, Salem. Premium coworking with private cabins, meeting halls, and business lounge. Book today.",
+      "NammaOffice Rajeshwari Towers, 4th Floor, 69/4 Ramakrishna Road, Seerangapalayam, Salem 636007. Coworking, meeting halls and business lounge.",
   },
   {
     slug: "new-bus-stand",
@@ -236,7 +247,7 @@ export const locations: Location[] = [
     name: "TIDEL NEO",
     city: "salem",
     address:
-      "NammaOffice, TIDEL NEO, Kullagoundanoor, Karuppur, Salem, Tamil Nadu - 636 011",
+      "Namma Office, TIDEL NEO, Kullagoundanoor, Karuppur, Salem, Tamil Nadu - 636011",
     mapQuery: "P36Q+CJH, Salem, Tamil Nadu",
     phone: "+91 9092109213",
     email: "info@nammaoffice.com",
@@ -270,7 +281,7 @@ export const locations: Location[] = [
     nearbyFacilities: [],
     seoTitle: "Coworking Space at TIDEL NEO Salem | NammaOffice",
     seoDescription:
-      "NammaOffice TIDEL NEO Salem - premium IT park coworking in Karuppur for tech companies and startups. Managed offices, private cabins, business lounge. Book today.",
+      "NammaOffice TIDEL NEO, Kullagoundanoor, Karuppur, Salem 636011. Premium coworking with private cabins, open desks and meeting halls.",
   },
   {
     slug: "ipod",
@@ -312,8 +323,7 @@ export const locations: Location[] = [
     name: "Asha Grand",
     city: "trichy",
     address:
-      "TS No 13, 1, Ramanathapuram Road, Thiruvalarchi Patti, Gundur, Tiruchirappalli, Tamil Nadu - 620 007",
-    mapQuery: "Asha Grand, Ramanathapuram Road, Gundur, Tiruchirappalli, Tamil Nadu 620007",
+      "Asha Grand, TIDEL Park, TS No. 13/1, Ramanathapuram Road, Bharathi Nagar, Ponmalai Patti, Thiruvalarchi Patti, Gundur, Tiruchirappalli, Tamil Nadu - 620007",
     phone: "+91 9092109213",
     email: "info@nammaoffice.com",
     coordinates: { lat: 10.7397, lng: 78.7553 },
@@ -347,15 +357,14 @@ export const locations: Location[] = [
     nearbyFacilities: [],
     seoTitle: "Coworking Space at Asha Grand Trichy | NammaOffice",
     seoDescription:
-      "NammaOffice Asha Grand Trichy - premium coworking on Ramanathapuram Road, Gundur. Private cabins, open desks, meeting halls, managed offices. Book today.",
+      "NammaOffice Asha Grand, TIDEL Park, TS No. 13/1, Ramanathapuram Road, Gundur, Tiruchirappalli 620007. Private cabins, desks and meeting halls.",
   },
   {
     slug: "tidel-neo",
     name: "TIDEL NEO",
     city: "tirupur",
     address:
-      "TIDEL NEO, 2nd Floor, 424/4, Palaniyappa Nagar, Rakkiyapalayam Road, Thirumuruganpoondi, Tirupur - 641 652",
-    mapQuery: "TIDEL Neo, Thirumuruganpoondi, Tirupur, Tamil Nadu 641652",
+      "2nd Floor, TIDEL NEO, 424/4, Palaniyappa Nagar, Rakkiyapalayam Road, Thirumuruganpoondi, Tiruppur - 641652",
     phone: "+91 9092109213",
     email: "info@nammaoffice.com",
     coordinates: { lat: 11.1085, lng: 77.3411 },
@@ -389,15 +398,14 @@ export const locations: Location[] = [
     nearbyFacilities: [],
     seoTitle: "Coworking Space in Tirupur | NammaOffice TIDEL NEO",
     seoDescription:
-      "NammaOffice TIDEL NEO Tirupur - premium coworking for textile exporters, MSMEs, and startups. Private cabins, managed offices, meeting halls. Book today.",
+      "NammaOffice TIDEL NEO, 2nd Floor, Rakkiyapalayam Road, Thirumuruganpoondi, Tiruppur 641652. Private cabins, open desks and meeting halls.",
   },
   {
     slug: "texvalley",
     name: "Texvalley",
     city: "erode",
     address:
-      "Texvalley, NH-544, Salem-Kochi Highway, Gangapuram (P.O), Chithode, Erode, Tamil Nadu - 638 102",
-    mapQuery: "Texvalley, NH 544, Chithode, Erode, Tamil Nadu 638102",
+      "Basement 1, Texvalley, NH-544, Salem-Kochi Highway, Gangapuram (P.O.), Chithode, Erode, Tamil Nadu - 638102",
     phone: "+91 9092109213",
     email: "info@nammaoffice.com",
     coordinates: { lat: 11.3722, lng: 77.6458 },
@@ -429,7 +437,7 @@ export const locations: Location[] = [
     nearbyFacilities: [],
     seoTitle: "Coworking Space at Texvalley, Erode | NammaOffice",
     seoDescription:
-      "NammaOffice Texvalley - coworking on NH-544 (Salem–Kochi Highway) at Chithode, Erode. Private cabins, meeting halls, managed offices. Book today.",
+      "NammaOffice Texvalley, Basement 1, NH-544, Chithode, Erode 638102. Coworking spaces, private cabins, meeting halls and managed offices.",
   },
   {
     slug: "sipcot-phase-2",
@@ -473,7 +481,52 @@ export const locations: Location[] = [
     seoDescription:
       "NammaOffice Sipcot Phase II - coworking inside Hosur's flagship industrial complex, near TVS Academy. Managed offices, private cabins, meeting halls. Book today.",
   },
+  // Address-only listings: add photos, hours and facilities when confirmed.
+  {
+    slug: "ss-towers",
+    name: "SS Towers",
+    city: "salem",
+    address:
+      "1st Floor, 102/3B1, SS Towers, Kurunji Hospital Road, Near Gujarathi Mandapam, Alagapuram Pudur, Salem, Tamil Nadu - 636016",
+    phone: "+91 9092109213",
+    email: "info@nammaoffice.com",
+    description:
+      "Find NammaOffice on the 1st floor of SS Towers, Kurunji Hospital Road, near Gujarathi Mandapam in Alagapuram Pudur, Salem. Contact our team for workspace availability and to arrange your visit.",
+    amenities: [],
+    workspaceTypes: [],
+    images: [],
+    nearbyLandmarks: ["Gujarathi Mandapam"],
+    nearbyFacilities: [],
+    seoTitle: "NammaOffice SS Towers, Salem | Address & Directions",
+    seoDescription:
+      "NammaOffice SS Towers, 1st Floor, 102/3B1, Kurunji Hospital Road, Alagapuram Pudur, Salem 636016. View the address and get directions.",
+  },
+  {
+    slug: "tidel-neo",
+    name: "TIDEL NEO",
+    city: "karaikudi",
+    address:
+      "Namma Office, 2nd Floor, TIDEL NEO, T. Soorakudi, Karaikudi - 630002",
+    phone: "+91 9092109213",
+    email: "info@nammaoffice.com",
+    description:
+      "NammaOffice is on the 2nd floor of TIDEL NEO in T. Soorakudi, Karaikudi. Contact our team to discuss your workspace requirements, check availability and arrange a visit.",
+    amenities: [],
+    workspaceTypes: [],
+    images: [],
+    nearbyLandmarks: [],
+    nearbyFacilities: [],
+    seoTitle: "NammaOffice TIDEL NEO, Karaikudi | Address & Directions",
+    seoDescription:
+      "Find NammaOffice at 2nd Floor, TIDEL NEO, T. Soorakudi, Karaikudi - 630002. View the address, get directions and contact our team.",
+  },
 ];
+
+/** Shared city wording keeps site-wide copy in sync with the directory. */
+export const cityNames = new Intl.ListFormat("en", {
+  style: "long",
+  type: "conjunction",
+}).format(cities.map((city) => city.name));
 
 export function getCity(slug: CitySlug): City | undefined {
   return cities.find((c) => c.slug === slug);

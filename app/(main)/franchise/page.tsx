@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { cities, locations } from "@/lib/data/locations";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -133,7 +134,7 @@ function Hero() {
             </div>
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px]" style={{ color: "var(--ink-dim)" }}>
               <div className="flex items-center gap-2">
-                <Check className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} /> Proven across 10 centres
+                <Check className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} /> Across {locations.length} centres
               </div>
               <div className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} /> End-to-end playbook
@@ -469,7 +470,7 @@ function Inclusions() {
                 className="mt-2 display text-[22px]"
                 style={{ color: "var(--ink)" }}
               >
-                Salem · Trichy · Tirupur · Erode · Hosur
+                {cities.map((city) => city.name).join(" · ")}
               </div>
               <div className="grid grid-cols-2 gap-3 mt-4 text-center">
                 <div>
@@ -952,8 +953,8 @@ function CTA() {
                 {/* Inline proof row */}
                 <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
                   {[
-                    { v: "10", l: "Centres" },
-                    { v: "5", l: "Cities" },
+                    { v: String(locations.length), l: "Centres" },
+                    { v: String(cities.length), l: "Cities" },
                     { v: "48h", l: "Response" },
                   ].map((p) => (
                     <div key={p.l} className="flex items-baseline gap-2">
