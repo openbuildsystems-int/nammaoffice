@@ -220,7 +220,7 @@ function Hero() {
               <div className="mt-3 flex items-baseline justify-between">
                 <div>
                   <div className="display text-[36px] leading-none" style={{ color: "var(--ink)" }}>
-                    10
+                    {locations.length}
                   </div>
                   <div className="text-[11px] uppercase tracking-[0.14em] mt-2" style={{ color: "var(--ink-dim)" }}>
                     Centres
@@ -228,7 +228,7 @@ function Hero() {
                 </div>
                 <div>
                   <div className="display text-[36px] leading-none" style={{ color: "var(--ink)" }}>
-                    5
+                    {cities.length}
                   </div>
                   <div className="text-[11px] uppercase tracking-[0.14em] mt-2" style={{ color: "var(--ink-dim)" }}>
                     Cities live
@@ -478,7 +478,7 @@ function Inclusions() {
                     className="display text-[28px]"
                     style={{ color: "var(--ink)" }}
                   >
-                    10
+                    {locations.length}
                   </div>
                   <div
                     className="text-[11px] uppercase tracking-[0.14em] mt-1"
@@ -495,7 +495,7 @@ function Inclusions() {
                     className="display text-[28px]"
                     style={{ color: "var(--ink)" }}
                   >
-                    5
+                    {cities.length}
                   </div>
                   <div
                     className="text-[11px] uppercase tracking-[0.14em] mt-1"
