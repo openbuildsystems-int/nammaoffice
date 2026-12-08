@@ -246,8 +246,8 @@ function Hero() {
 /* ───────────────────────── STATS BAND ───────────────────────── */
 function StatsBand() {
   const stats = [
-    { k: "10", l: "Operating centres" },
-    { k: "5", l: "Cities live" },
+    { k: String(locations.length), l: "Operating centres" },
+    { k: String(cities.length), l: "Cities live" },
   ];
   return (
     <section className="relative" style={{ background: "var(--ink-band)", color: "#fff" }}>
