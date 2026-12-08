@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { cityNames, locations } from "@/lib/data/locations";
 import { motion } from "motion/react";
 import { fadeUp } from "@/lib/motion";
 
@@ -43,9 +44,9 @@ export function StoryStrip() {
               Our first centre opened on Brindavan Road in Salem. Today we
               operate{" "}
               <strong className="font-medium" style={{ color: "var(--ink)" }}>
-                10 centres
+                {locations.length} centres
               </strong>{" "}
-              across Salem, Trichy, Tirupur, Erode, and Hosur - serving
+              across {cityNames} - serving
               everyone from solo freelancers to growing teams.
             </motion.p>
             <motion.p

@@ -1,5 +1,6 @@
 import type { Location } from "@/lib/types";
 import { BRAND } from "@/lib/constants";
+import { cities } from "@/lib/data/locations";
 
 /** Brand-level Organization schema for the site root (home page). */
 export function organizationSchema() {
@@ -17,7 +18,7 @@ export function organizationSchema() {
       addressRegion: "Tamil Nadu",
       addressCountry: "IN",
     },
-    areaServed: ["Salem", "Trichy", "Tirupur", "Erode", "Hosur"],
+    areaServed: cities.map((city) => city.name),
     sameAs: [
       BRAND.social.instagram,
       BRAND.social.linkedin,
@@ -28,6 +29,7 @@ export function organizationSchema() {
 }
 
 export function localBusinessSchema(location: Location) {
+  const postalCode = location.address.match(/\b\d{3}\s?\d{3}\b/)?.[0].replace(/\s/g, "");
   return {
     "@context": "https://schema.org",
     "@type": "CoworkingSpace",
@@ -39,15 +41,18 @@ export function localBusinessSchema(location: Location) {
     address: {
       "@type": "PostalAddress",
       streetAddress: location.address,
-      addressLocality: location.city.charAt(0).toUpperCase() + location.city.slice(1),
+      postalCode,
+      addressLocality: cities.find((city) => city.slug === location.city)?.name,
       addressRegion: "Tamil Nadu",
       addressCountry: "IN",
     },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: location.coordinates.lat,
-      longitude: location.coordinates.lng,
-    },
+    geo: location.coordinates
+      ? {
+          "@type": "GeoCoordinates",
+          latitude: location.coordinates.lat,
+          longitude: location.coordinates.lng,
+        }
+      : undefined,
     openingHours: location.operatingHours,
     image: location.images[0] || undefined,
     priceRange: "₹₹",

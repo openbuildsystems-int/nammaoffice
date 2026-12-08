@@ -1,3 +1,4 @@
+import { cityNames } from "@/lib/data/locations";
 import type { Metadata } from "next";
 import { HeroBanner } from "@/components/sections/HeroBanner";
 
@@ -19,7 +20,7 @@ These terms apply to all visitors, members, and others who access or use our ser
   {
     id: "services",
     title: "Services",
-    content: `NammaOffice provides coworking spaces, private offices, meeting room facilities, virtual office services, and related business services across our centres in Salem, Trichy, Tirupur, Erode and Hosur.
+    content: `NammaOffice provides coworking spaces, private offices, meeting room facilities, virtual office services, and related business services across our centres in ${cityNames}.
 
 Access to specific services depends on your membership plan. We reserve the right to modify, suspend, or discontinue any service at any time with reasonable notice to members. Service availability may vary by location.`,
   },

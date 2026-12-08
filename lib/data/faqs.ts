@@ -1,3 +1,4 @@
+import { cities, cityNames, locations, getLocationsByCity } from "@/lib/data/locations";
 import type { FAQItem } from "@/lib/types";
 
 export const faqs: FAQItem[] = [
@@ -5,13 +6,13 @@ export const faqs: FAQItem[] = [
   {
     question: "What is NammaOffice?",
     answer:
-      "NammaOffice is a premium coworking and managed office space provider with 10 centres across Salem, Trichy, Tirupur, Erode, and Hosur in Tamil Nadu. We offer a range of workspace solutions including private cabins, open desks, cubicles, meeting halls, business lounges, and fully managed offices.",
+      `NammaOffice is a premium coworking and managed office space provider with ${locations.length} centres across ${cityNames} in Tamil Nadu. We offer a range of workspace solutions including private cabins, open desks, cubicles, meeting halls, business lounges, and fully managed offices.`,
     category: "general",
   },
   {
     question: "What are your operating hours?",
     answer:
-      "All NammaOffice centres are open Monday to Saturday from 8:00 AM to 9:00 PM. Members with 24/7 access plans can access their private cabins or managed offices round the clock using biometric entry.",
+      "Most NammaOffice centres are open Monday to Saturday from 8:00 AM to 9:00 PM. Please confirm visiting hours with your preferred centre. Members with 24/7 access plans can access their private cabins or managed offices round the clock using biometric entry.",
     category: "general",
   },
   {
@@ -55,13 +56,16 @@ export const faqs: FAQItem[] = [
   {
     question: "How many NammaOffice centres are there?",
     answer:
-      "We have 10 centres across 5 cities - 6 in Salem (Anushka Tower / Fairlands, Balaji Tower / Ramakrishna Road, Rajeshwari Towers, New Bus Stand / Meyyanur, TIDEL NEO / Karuppur, and IPOD / Reliance Mega Mall), 1 in Trichy (Asha Grand, Ramanathapuram Road, Gundur), 1 in Tirupur (TIDEL NEO / Thirumuruganpoondi), 1 in Erode (Texvalley, NH-544), and 1 in Hosur (Sipcot Phase II).",
+      `We have ${locations.length} centres across ${cities.length} cities - ${cities.map((city) => {
+        const centres = getLocationsByCity(city.slug);
+        return `${centres.length} in ${city.name} (${centres.map((centre) => centre.name).join(", ")})`;
+      }).join("; ")}. Find the full addresses and directions on our Locations page.`,
     category: "locations",
   },
   {
     question: "Can I use multiple NammaOffice locations with one membership?",
     answer:
-      "Yes. Our multi-location plans allow you to access coworking facilities across our centres. Ask our team about our All-City Pass that gives you open desk access at any NammaOffice location across Salem, Trichy, Tirupur, Erode, and Hosur.",
+      "Yes. Our multi-location plans allow you to access coworking facilities across participating centres. Ask our team about the All-City Pass and confirm availability at your preferred locations.",
     category: "locations",
   },
   {

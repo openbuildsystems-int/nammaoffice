@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/bookings" },
   title: "Meeting Hall & Gate Pass Bookings",
   description:
-    "Book a meeting hall, boardroom, or request a gate pass at any NammaOffice centre across Salem, Trichy, and Tirupur.",
+    "Book a meeting hall or boardroom at supported NammaOffice centres, or request a gate pass for TIDEL NEO Salem and Tirupur.",
 };
 
 export default function BookingsPage() {

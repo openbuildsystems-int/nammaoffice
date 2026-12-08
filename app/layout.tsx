@@ -1,3 +1,4 @@
+import { cityNames } from "@/lib/data/locations";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
@@ -38,11 +39,11 @@ const satoshi = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://nammaoffice.com"),
   title: {
-    default: "NammaOffice - Premium Coworking Spaces in Salem, Trichy, Tirupur, Erode & Hosur",
+    default: `NammaOffice - Premium Coworking Spaces in ${cityNames}`,
     template: "%s | NammaOffice",
   },
   description:
-    "Premium coworking spaces, private cabins, managed offices, and meeting halls across Salem, Trichy, Tirupur, Erode and Hosur. Book a tour today.",
+    `Premium coworking spaces, private cabins, managed offices, and meeting halls across ${cityNames}. Book a tour today.`,
   openGraph: {
     type: "website",
     locale: "en_IN",
