@@ -63,5 +63,17 @@ export const karaikudiPhotos = [
   "/images/locations/karaikudi-tidel-neo/dec-2026-04.webp",
   "/images/locations/karaikudi-tidel-neo/dec-2026-05.webp",
   "/images/locations/karaikudi-tidel-neo/dec-2026-06.webp",
-  "/images/locations/karaikudi-tidel-neo/dec-2026-07.webp"
+  "/images/locations/karaikudi-tidel-neo/dec-2026-07.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-08.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-09.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-10.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-11.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-12.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-13.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-14.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-15.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-16.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-17.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-18.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-19.webp"
 ];

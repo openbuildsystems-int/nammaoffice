@@ -1,10 +1,8 @@
-# Karaikudi production gallery — 10 December 2026
+# Karaikudi production gallery — all 19 photos
 
-Based on the live four-location photo release, commit `330b661`.
+Includes all 19 JPEG files supplied in `/Users/praveen/Downloads/karaikudi`, each exactly once. All source byte hashes, decoded pixel hashes and published image hashes are unique. Similar angles are intentionally retained as requested by the owner. The existing seven lead photos keep their URLs and order; the remaining 12 follow them.
 
-Reviewed 19 JPEG files from the owner's `/Users/praveen/Downloads/karaikudi` folder. All byte hashes and decoded pixel hashes differ, but several are near-identical views. Selected seven distinct views: reception, meeting room, workstations, corridor, pantry, café seating, and games area. Each photo URL occurs once in the location's images array. The hero displays the first three; the gallery displays the remaining four. The city listing uses the reception photo as its cover.
+The hero displays three photos and the gallery displays the other 16. The full-screen viewer contains all 19. The city listing uses the reception photo as its cover. WebP conversion preserves aspect ratio and orientation without enlargement.
 
-Converted to aspect-preserving, auto-oriented WebP without enlargement or generative changes. See the accompanying source manifest for exact original filenames and hashes.
-
-Production release: `/srv/nammaoffice-production-releases/20261210-karaikudi-photos`.
-Previous release/rollback: `/srv/nammaoffice-production-releases/20261210-location-photos`.
+Release: `/srv/nammaoffice-production-releases/20261210-karaikudi-all-photos`.
+Previous release/rollback: `/srv/nammaoffice-production-releases/20261210-karaikudi-photos`.
