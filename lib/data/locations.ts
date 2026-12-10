@@ -1,3 +1,4 @@
+import { salemTidelPhotos, ssTowersPhotos, erodePhotos, tirupurPhotos } from "@/lib/data/location-photos";
 import type { City, CitySlug, Location } from "@/lib/types";
 import { wix, tidelSalemGallery, tidelTirupurGallery, ashaGrandGallery, anushkaGallery, rajeshwariGallery, balajiGallery, texvalleyGallery, ipodGallery, hosurGallery } from "@/lib/data/wix-pool";
 
@@ -38,7 +39,7 @@ export const cities: City[] = [
       "Tirupur is globally recognised as India's knitwear and textile export capital. With a booming export economy and growing number of MSMEs, Tirupur entrepreneurs need world-class workspaces to match their global ambitions.",
     seoContent:
       "Looking for coworking space in Tirupur? NammaOffice TIDEL NEO is Tirupur's premium coworking destination, offering private cabins, open desks, meeting halls, and managed offices. Ideal for textile exporters, MSMEs, and growing businesses.",
-    image: wix.newbus,
+    image: tirupurPhotos[0],
     centreCount: 1,
     seoTitle: "Coworking Space in Tirupur | NammaOffice - TIDEL NEO",
     seoDescription:
@@ -52,7 +53,7 @@ export const cities: City[] = [
       "Erode is a major textile, turmeric, and trading hub on the Bhavani river, with deep roots in handloom, garments, and agri-business. Strategically located on NH-544 between Salem and Coimbatore, Erode is well placed for businesses serving south India's industrial corridor.",
     seoContent:
       "Looking for coworking space in Erode? NammaOffice Texvalley is Erode's premium business address, offering private cabins, open desks, meeting halls, and managed offices on the Salem–Kochi highway. Ideal for textile exporters, traders, and MSMEs.",
-    image: wix.ramakrishna,
+    image: erodePhotos[0],
     centreCount: 1,
     seoTitle: "Coworking Space in Erode | NammaOffice - Texvalley",
     seoDescription:
@@ -276,7 +277,7 @@ export const locations: Location[] = [
       "business-lounge",
       "managed-office",
     ],
-    images: [...tidelSalemGallery],
+    images: [...salemTidelPhotos, ...tidelSalemGallery],
     nearbyLandmarks: [],
     nearbyFacilities: [],
     seoTitle: "Coworking Space at TIDEL NEO Salem | NammaOffice",
@@ -393,7 +394,7 @@ export const locations: Location[] = [
       "business-lounge",
       "managed-office",
     ],
-    images: [...tidelTirupurGallery],
+    images: [...tirupurPhotos, ...tidelTirupurGallery],
     nearbyLandmarks: [],
     nearbyFacilities: [],
     seoTitle: "Coworking Space in Tirupur | NammaOffice TIDEL NEO",
@@ -432,7 +433,7 @@ export const locations: Location[] = [
       "business-lounge",
       "managed-office",
     ],
-    images: [...texvalleyGallery],
+    images: [...erodePhotos, ...texvalleyGallery],
     nearbyLandmarks: [],
     nearbyFacilities: [],
     seoTitle: "Coworking Space at Texvalley, Erode | NammaOffice",
@@ -494,7 +495,7 @@ export const locations: Location[] = [
       "Find NammaOffice on the 1st floor of SS Towers, Kurunji Hospital Road, near Gujarathi Mandapam in Alagapuram Pudur, Salem. Contact our team for workspace availability and to arrange your visit.",
     amenities: [],
     workspaceTypes: [],
-    images: [],
+    images: [...ssTowersPhotos],
     nearbyLandmarks: ["Gujarathi Mandapam"],
     nearbyFacilities: [],
     seoTitle: "NammaOffice SS Towers, Salem | Address & Directions",

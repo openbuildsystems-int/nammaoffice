@@ -1,0 +1,626 @@
+[
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1bJuQLrJqH3jkkpGh2lnRu1MwIDcY7rGH",
+      "name": "AK_03251.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-01.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8854761,
+    "webBytes": 278018,
+    "sha256": "1959510c2def22994d38ca0c12555b4f30da0c755f333cc1c50eb153fb27c764"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1NPiD3SSsthcQNsmcXltVisI2Kwz9FDc4",
+      "name": "AK_03296.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-02.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8114692,
+    "webBytes": 199036,
+    "sha256": "7618ac38875b27cf92433e1ddd5484fad5e3d41ee7cb74cd5100efe781f04d74"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1eTAOK3wDojtBkUQIVxIY4rSog1shA-Sr",
+      "name": "AK_03263.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-03.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7468733,
+    "webBytes": 165778,
+    "sha256": "59920a376dbdd9c52a3db85fb2b9ea38b61ca023379fd28e45893634750a694e"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1M495LwB7p8WvatMgqTctcSd9R7N3Z5ul",
+      "name": "AK_03256.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-04.webp",
+    "width": 2768,
+    "height": 1848,
+    "originalBytes": 4081667,
+    "webBytes": 207844,
+    "sha256": "d64b517e00e962ec9dd6ce39ae49f3d7f1f8320c4a2bc791c4f212c78da6994c"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1N75xveCKAvEOJDzoHppaquQwg9wWDysZ",
+      "name": "AK_03260.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-05.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8855951,
+    "webBytes": 323758,
+    "sha256": "851145209b0c37c235509eb58b979b6bb12a1eeadec1aa6d947b2e4199c36d1c"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1wtgBLFiwLBErS6die1OTMadh9z7b8N-L",
+      "name": "AK_03267.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-06.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8212857,
+    "webBytes": 178130,
+    "sha256": "68658ebe2d58540d05b3d8f071defcd729f1583e35ec099e707c32123fc8ff51"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1341CF2KPPwJ4GJ-gAHJKJFlwsDFR0ued",
+      "name": "AK_03271.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-07.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7641105,
+    "webBytes": 116790,
+    "sha256": "2e3724bcfd70971308bb82d8c4ab40d4f38c42a2b6968642a36fdcd80c5cb082"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1YxnLHhXZ1HoTd4L2d7w_HW1KBLcMkbgU",
+      "name": "AK_03281.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-08.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7747522,
+    "webBytes": 201336,
+    "sha256": "ae671923388344423b869dce6e51abad80d4eed86a92820f29a00a906ace3ceb"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "19djfM71105bBoQ5hooXqKx9psiaXaHnb",
+      "name": "AK_03292.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-09.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8519438,
+    "webBytes": 273610,
+    "sha256": "f264f874f8aa14d9f5f17fdbaf321409dd99f0b184b584214de1b27e541a9367"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1MAbPnRlefRYuXhYKvBGAUTT7HskGrqpN",
+      "name": "AK_03307.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-10.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7944316,
+    "webBytes": 188236,
+    "sha256": "37b9d9a91fcc79eaea6c564730380dcd1d6feb594bc318fedf703a3123cbc8e9"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "19yshkVKBDqMczHCoj1poFwZkFIEIbVCf",
+      "name": "AK_03323.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-11.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8428944,
+    "webBytes": 233794,
+    "sha256": "456b137f8b0669d8f4fc38ac9860d3cf1d3d36417a4820443206b5e457a00071"
+  },
+  {
+    "location": "salem-tidel-neo",
+    "source": {
+      "id": "1-RCrlgnTPKdjunhiixUTehXfYLmxT-hd",
+      "name": "AK_03327.JPG"
+    },
+    "url": "/images/locations/salem-tidel-neo/dec-2026-12.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 6720118,
+    "webBytes": 167314,
+    "sha256": "aa1876318eda4fe60903c35ce7bdaac81da4767c7694f42257b3bfc061a1fd8f"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "11D4W2H-4g0cOx_mfmwKGoXX-Urp6zeQR",
+      "name": "AK_03332.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-01.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8538986,
+    "webBytes": 213304,
+    "sha256": "54985c7aa5c127714540041ac48afc48137e628db26c0660475819daf54d3637"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1NjvH2XlYZBGM-OaCyMUcGRQhvARotyHY",
+      "name": "AK_03364.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-02.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8636071,
+    "webBytes": 289226,
+    "sha256": "1df2511965fac240c5d987918d6574c3e4084bda62f6d9306e2be70e20cad758"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1DV75NFGODoFP1TZ4Dk4Kczc48OqTq6Km",
+      "name": "AK_03360.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-03.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7156496,
+    "webBytes": 210032,
+    "sha256": "0cad2a5cfe785308d18d9099ddaa95b4be41c584eb75bdb5f4d608f727c9ffbf"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1x8aFbbxhEBprZmsBVkicNosIshn4yScY",
+      "name": "AK_03337.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-04.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8077799,
+    "webBytes": 196038,
+    "sha256": "66e0feb53d5285def30ae87f61ad4762ba9769e2f97b4927bf8f38d43687ce05"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1uRjY83IpqxrOt3a5CWbNpUeuPs7VpDrX",
+      "name": "AK_03344.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-05.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7347658,
+    "webBytes": 99596,
+    "sha256": "5406b63086bb80d2d400af2bbde13fcf7d2aff838aeafca2ec0a2844b9b5efb6"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1kMsz1qhbk47gm_M9fPP85KsQWvjYS3un",
+      "name": "AK_03349.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-06.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8246943,
+    "webBytes": 286060,
+    "sha256": "75e5f8304001c5239a470f80fef8a7c3090e60bdd0f3b559eb8909b0dce7c439"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1QpdhRpJclGE0j7d8aYfgY3Q_h8Rsj5kl",
+      "name": "AK_03351.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-07.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7764499,
+    "webBytes": 184312,
+    "sha256": "a4b21cb47652a7eab553c47742c4f91f6d98519e4962f65de421fd87494ed0bf"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1tqJq8kfH1_1JwKhuDrDRPAvHO7Hz7c-8",
+      "name": "AK_03355.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-08.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 6811004,
+    "webBytes": 116616,
+    "sha256": "eeb123e0d76fe1e88cec33b69399d4bafedbd2bed2fbbc125f8711fb424eab32"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1zjC0j4bVMHiCmz2XqRliJXC4tbihqYT3",
+      "name": "AK_03368.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-09.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8299528,
+    "webBytes": 262486,
+    "sha256": "4b37f08c5160d42eaa0b9bedc37a4fb15ec0f53ff3241b86f928c0069d666f91"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1WMDrMbjvA9CVzcl2mEQ0X4eHU-nx9J-d",
+      "name": "AK_03374.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-10.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7561825,
+    "webBytes": 168332,
+    "sha256": "65d107b5b83be8b189f53a2a8ce5c00f770a87b6ce539e464c66b47d3ce05307"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1LO3QDcH_7hqxOCGuNINcDSlV70mYuDl1",
+      "name": "AK_03380.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-11.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 6949054,
+    "webBytes": 86704,
+    "sha256": "452a0bcd7ca3c9c18b39bdb420d169333a566a855b5a2e45b5b0c887d905b3f2"
+  },
+  {
+    "location": "salem-ss-towers",
+    "source": {
+      "id": "1qwFV-aTesw26lKGJJax5i4-rLkoPp5Mp",
+      "name": "AK_03385.JPG"
+    },
+    "url": "/images/locations/salem-ss-towers/dec-2026-12.webp",
+    "width": 2768,
+    "height": 1848,
+    "originalBytes": 3140412,
+    "webBytes": 94972,
+    "sha256": "5f0c8e695d73d118131d1273345bbdcd3e447433e60d45b502c45059ac46dbd6"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1JHDQstbh_zx6mDtvGfTrAzXUzqug8Zsf",
+      "name": "AK_03105.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-01.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7260104,
+    "webBytes": 168708,
+    "sha256": "241a2d57475e26220a4fe210b86993db66ede6f7d1beb458d68341059b854e35"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "15ucH1a-8pSvan_Is2pLPOQMqcNGvLMVh",
+      "name": "AK_03067.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-02.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 6721814,
+    "webBytes": 118294,
+    "sha256": "60f09d826c259712dbc443a992124ef8081b04b2da450f77594e1007a3ddfa1b"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1x1Vpxjl5L4vGYwbXCQTpQG9vNUpIquCt",
+      "name": "AK_03126.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-03.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8776341,
+    "webBytes": 241120,
+    "sha256": "b17be719f83307e277cf6ef445ec4d63b693f1543e2250d9a6963cb6d72471b3"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1Sm498ZKmnrliVrQe7ZwFUegwHE2GcpGJ",
+      "name": "AK_02987.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-04.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8238600,
+    "webBytes": 239088,
+    "sha256": "9561005783f8dd2bf8c66e37b319f20e6a760cad4f03c9371b9e5336be4dad56"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1g1KsooHkGRxBr4ZSS_0bPTMJx2EyfvO4",
+      "name": "AK_02990.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-05.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7019306,
+    "webBytes": 154894,
+    "sha256": "c897203df622b307bfdecb8589bf0418a3227e6ffee85f55862e4312299e194f"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1D3tkZMCd0YtvnfxfMLUJac8rpLDda5qi",
+      "name": "AK_03001.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-06.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7582320,
+    "webBytes": 154634,
+    "sha256": "ce92ee83aabac037fbd2363b6908ff392947cba2e03f59810e92279c38fea4ab"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1RtCcjOIZjzxdSK2hY8SCnzolIookA3p4",
+      "name": "AK_03042.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-07.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7530833,
+    "webBytes": 161754,
+    "sha256": "93782e79b06ab250a2450d2c95a1be6e049beb1bb8ee1db3cbf7981a7ba42393"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1T97JbsPprgvwJhII7jX1JrqEw1pYdT9Q",
+      "name": "AK_03108.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-08.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7335299,
+    "webBytes": 192678,
+    "sha256": "b89495afa62ffdd8edfeb1e85262a5ea6ae9489e4456dd126e4afb3c976e1c11"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1Ckx8UUSyCkKflTijrk1D1SGm2KMiw1jc",
+      "name": "AK_03111.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-09.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7033289,
+    "webBytes": 149462,
+    "sha256": "10d8d3f5665a9fb4e3657123c85fe32a9062bb379ba1bea3a13e800e77f0a5be"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "13mSuUT2o_fPYZlaOHjPggBn_sjb9GXoW",
+      "name": "AK_03129.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-10.webp",
+    "width": 2768,
+    "height": 1848,
+    "originalBytes": 4088945,
+    "webBytes": 223368,
+    "sha256": "267369e64d730cac0e81128ea65d271447cb42656cef6620acaa374fe731d012"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1kiqPCQaOsAGc7W9pFQjq51XJ-IjhnHcS",
+      "name": "AK_03137.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-11.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 6866733,
+    "webBytes": 126160,
+    "sha256": "7a6c11ce687b3b90c919e3ce43d929ab2e8c19687773283d3f4495629094e9b7"
+  },
+  {
+    "location": "erode-texvalley",
+    "source": {
+      "id": "1vcdKdvBitE6K4-zktn7U6o8_YhsgVTO3",
+      "name": "AK_03140.JPG"
+    },
+    "url": "/images/locations/erode-texvalley/dec-2026-12.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8573049,
+    "webBytes": 320338,
+    "sha256": "2069a01196ad085173e4d18d8b38911e8e1456cac8c8529f33d426a16b507f24"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1wRd5wY5ZpKPcwltSV5X_96ESnZAoMdla",
+      "name": "AK_03156.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-01.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8164212,
+    "webBytes": 210640,
+    "sha256": "eebc1aa78d802c102d0233dd3f11573cbf368e32ccf31cc5b9b675ec753634fb"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1ov8-zb_iAM3YVa5g-8fssBSzs9m-txa1",
+      "name": "AK_03167.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-02.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8806867,
+    "webBytes": 288022,
+    "sha256": "682718cca3ba130b570c586ddd9587667ab85b33920548177598d061078c24d4"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1G2q6cmsW4e_L3_8G_TQIbOh--hJnIy7F",
+      "name": "AK_03222.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-03.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8190385,
+    "webBytes": 178132,
+    "sha256": "4c9b6ca281d67a4f6edefb8dd97b850e0a6261e5d9187e6ec6c4a2d162a9598a"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1UOov0UntT4ZUAsqR5vvBmWgvcppinpMV",
+      "name": "AK_03171.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-04.webp",
+    "width": 2768,
+    "height": 1848,
+    "originalBytes": 4292546,
+    "webBytes": 314726,
+    "sha256": "430e0ede413203a2f46b90448ef41b3e93317ceeac346c0eafc115c4f5bc907d"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1JvTxVz63uIA6e1vLxYdciVTZnMCF5OKm",
+      "name": "AK_03177.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-05.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7837248,
+    "webBytes": 179526,
+    "sha256": "038e1397a4886a3dcf293f3a5a0df416b36e6f1e782c306fe6b17d712e70f42c"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1D9wpO-TFl8A3NfOnsCaJOBSugaufgYiX",
+      "name": "AK_03182.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-06.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7710869,
+    "webBytes": 136522,
+    "sha256": "be49ae591cb549010fb8a1302aad702f06cb831e538670392440b38da5585289"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1rYU5c4FVy4TZVFrpscLxsGPsD3CB2ySN",
+      "name": "AK_03186.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-07.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8195650,
+    "webBytes": 210520,
+    "sha256": "faa86876388ce19327d2404d069c48659eeaa122a0e17b5df48d7585c5813035"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1l97w23GE87i1mnaSljd_VlPdtASWg_KB",
+      "name": "AK_03192.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-08.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8433840,
+    "webBytes": 227914,
+    "sha256": "472c0d3445c0f4c3852c13b26c02f13769e5e5d8bc397bf78ace364bfbfe5fee"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1MgFdcSB6sHmh1bddt7-9yKoUaONobYgN",
+      "name": "AK_03197.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-09.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 8101438,
+    "webBytes": 215890,
+    "sha256": "ea8eda2459794328f30de6e00094e5f978f6a3eb9c015d10699e1225475080af"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1Sw8Ve1wA4fLD5yJDiugnQDWJ7nnpUZMg",
+      "name": "AK_03228.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-10.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 7027789,
+    "webBytes": 166604,
+    "sha256": "1fb7df309fde38fdff3c7bc135d5448b457edcfd1f9c6201b7b314b4d2bc8421"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1kE_Wrg2H51-gFdYWCriBSWIYWdlc4b_L",
+      "name": "AK_03245.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-11.webp",
+    "width": 4240,
+    "height": 2832,
+    "originalBytes": 4868233,
+    "webBytes": 164310,
+    "sha256": "1c72aa38b6d8680e4714335a390a3c99e81fb12bc428e04ab958de767590c94f"
+  },
+  {
+    "location": "tirupur-tidel-neo",
+    "source": {
+      "id": "1Xsl4ce2jkwr_o6Whp0en5cUZyvl0Sz8u",
+      "name": "AK_03247.JPG"
+    },
+    "url": "/images/locations/tirupur-tidel-neo/dec-2026-12.webp",
+    "width": 2768,
+    "height": 1848,
+    "originalBytes": 3839738,
+    "webBytes": 245974,
+    "sha256": "34c55fd97e64408acc4f0e8132874a4a764232c609235cbb626849c428702b78"
+  }
+]
