@@ -55,3 +55,13 @@ export const tirupurPhotos = [
   "/images/locations/tirupur-tidel-neo/dec-2026-11.webp",
   "/images/locations/tirupur-tidel-neo/dec-2026-12.webp"
 ];
+
+export const karaikudiPhotos = [
+  "/images/locations/karaikudi-tidel-neo/dec-2026-01.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-02.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-03.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-04.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-05.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-06.webp",
+  "/images/locations/karaikudi-tidel-neo/dec-2026-07.webp"
+];

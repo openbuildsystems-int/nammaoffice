@@ -1,4 +1,4 @@
-import { salemTidelPhotos, ssTowersPhotos, erodePhotos, tirupurPhotos } from "@/lib/data/location-photos";
+import { salemTidelPhotos, ssTowersPhotos, erodePhotos, tirupurPhotos, karaikudiPhotos } from "@/lib/data/location-photos";
 import type { City, CitySlug, Location } from "@/lib/types";
 import { wix, tidelSalemGallery, tidelTirupurGallery, ashaGrandGallery, anushkaGallery, rajeshwariGallery, balajiGallery, texvalleyGallery, ipodGallery, hosurGallery } from "@/lib/data/wix-pool";
 
@@ -81,7 +81,7 @@ export const cities: City[] = [
       "Find NammaOffice on the 2nd floor of TIDEL NEO in T. Soorakudi, Karaikudi. Contact our team to discuss your workspace requirements and arrange a visit.",
     seoContent:
       "Looking for NammaOffice in Karaikudi? Visit our centre on the 2nd floor of TIDEL NEO, T. Soorakudi, Karaikudi - 630002. Get directions below or contact our team for workspace availability and visiting hours.",
-    image: "",
+    image: karaikudiPhotos[0],
     centreCount: 1,
     seoTitle: "NammaOffice Karaikudi | TIDEL NEO, T. Soorakudi",
     seoDescription:
@@ -514,7 +514,7 @@ export const locations: Location[] = [
       "NammaOffice is on the 2nd floor of TIDEL NEO in T. Soorakudi, Karaikudi. Contact our team to discuss your workspace requirements, check availability and arrange a visit.",
     amenities: [],
     workspaceTypes: [],
-    images: [],
+    images: [...karaikudiPhotos],
     nearbyLandmarks: [],
     nearbyFacilities: [],
     seoTitle: "NammaOffice TIDEL NEO, Karaikudi | Address & Directions",
