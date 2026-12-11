@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Storage tests and production build
+    name: Unit tests and production build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -26,5 +26,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run test:storage
+      - run: npm test
       - run: npm run build

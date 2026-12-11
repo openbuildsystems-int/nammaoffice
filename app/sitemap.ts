@@ -1,45 +1,15 @@
-import { MetadataRoute } from "next";
-import { cities, locations } from "@/lib/data/locations";
+import type { MetadataRoute } from "next";
+import { connection } from "next/server";
+import { publicEntries } from "@/lib/studio/public";
+import { getLocationDirectory } from "@/lib/studio/locations";
+import { publicSitemap } from "@/lib/seo-sitemap";
+import { query } from "@/lib/studio/db";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://nammaoffice.com";
-
-  const staticPages = [
-    "",
-    "/locations",
-    "/franchise",
-    "/registration/company",
-    "/registration/user",
-    "/registration/vendor",
-    "/bookings",
-    "/gate-pass/tidel-neo-salem",
-    "/gate-pass/tidel-neo-tirupur",
-    "/service-request",
-    "/privacy-policy",
-    "/terms-conditions",
-    "/refund-policy",
-  ];
-
-  const staticEntries: MetadataRoute.Sitemap = staticPages.map((path) => ({
-    url: `${baseUrl}${path}`,
-    lastModified: new Date(),
-    changeFrequency: path === "" ? "daily" : "weekly",
-    priority: path === "" ? 1 : 0.8,
-  }));
-
-  const cityEntries: MetadataRoute.Sitemap = cities.map((city) => ({
-    url: `${baseUrl}/locations/${city.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
-
-  const locationEntries: MetadataRoute.Sitemap = locations.map((location) => ({
-    url: `${baseUrl}/locations/${location.city}/${location.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
-  return [...staticEntries, ...cityEntries, ...locationEntries];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
+  const [directory, locations, ...content] = await Promise.all([
+    getLocationDirectory(), publicEntries("location", 10000), publicEntries("blog", 10000), publicEntries("news", 10000), publicEntries("case-study", 10000),
+  ]);
+  const jobs=await query<{slug:string;published_at:string}>("SELECT j.slug,j.published_at FROM portal_jobs j JOIN portal_companies c ON c.id=j.company_id WHERE j.status='published' AND c.status='approved' AND NOT c.is_demo AND (j.closes_at IS NULL OR j.closes_at>now()) ORDER BY j.published_at DESC LIMIT 10000");
+  return publicSitemap(directory.cities, directory.locations, content.flat(), locations, jobs);
 }

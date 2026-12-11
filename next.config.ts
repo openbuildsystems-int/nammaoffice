@@ -2,14 +2,20 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  outputFileTracingRoot: process.cwd(),
-  outputFileTracingExcludes: { "/*": ["./.env*", "./.local/**/*", "./client-logos/**/*", "./tests/**/*"] },
-  turbopack: { root: process.cwd() },
+  serverExternalPackages: ["pg", "pg-boss", "sharp"],
+  // Runtime data is a persistent volume, never part of an application bundle.
+  outputFileTracingExcludes: {
+    "/*": ["./.local/**/*", "./.cms/**/*", "./client-logos/**/*", "./.env*", "./tests/**/*", "./docs/**/*"],
+  },
+  outputFileTracingIncludes: { "/api/studio/proposals/[[...path]]": ["./services/proposal-renderer/**/*"] },
   images: {
+    qualities: [50, 75],
     formats: ["image/webp", "image/avif"],
     deviceSizes: [320, 640, 768, 1024, 1280, 1536],
     remotePatterns: [
       { protocol: "https", hostname: "images.pexels.com", pathname: "/**" },
+      // Retained only for legacy imported remote artwork; Studio serves local /media files.
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/**" },
     ],
   },
   trailingSlash: false,
@@ -84,7 +90,7 @@ const nextConfig: NextConfig = {
       { source: "/book-online", destination: "/bookings", permanent: true },
 
       // Removed content (news/events/blog) — funnel to home rather than 404.
-      { source: "/newsinsights", destination: "/", permanent: false },
+      { source: "/newsinsights", destination: "/news", permanent: false },
       { source: "/event-list", destination: "/", permanent: false },
       { source: "/events", destination: "/", permanent: false },
       { source: "/challenges", destination: "/", permanent: false },

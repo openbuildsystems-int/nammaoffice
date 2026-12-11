@@ -32,6 +32,7 @@ export function Textarea({
         id={textareaId}
         required={required}
         aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${textareaId}-error` : undefined}
         className={cn(
           "rounded-brand border border-warm-border bg-[#fbfaf6] px-4 py-3.5 text-[15px] font-sans text-warm-charcoal leading-relaxed",
           "placeholder:text-warm-charcoal/40",
@@ -48,7 +49,7 @@ export function Textarea({
       {hint && !error && (
         <p className="text-[12px] text-warm-charcoal/60 font-sans leading-relaxed">{hint}</p>
       )}
-      {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
+      {error && <p id={`${textareaId}-error`} className="text-[13px] text-red-500 font-sans">{error}</p>}
     </div>
   );
 }

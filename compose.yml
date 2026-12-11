@@ -1,7 +1,52 @@
-name: nammaoffice-production
+name: nammaoffice
 services:
+  postgres:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: nammaoffice
+      POSTGRES_USER: nammaoffice
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique database password}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nammaoffice -d nammaoffice"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [internal]
+  media-init:
+    image: node:24-bookworm-slim
+    user: root
+    command: ["sh", "-c", "mkdir -p /data/media && chown -R 1001:1001 /data && chmod 700 /data"]
+    volumes: ["media:/data"]
+    networks: [internal]
+  migrate:
+    build: {context: ., target: worker}
+    command: ["npm", "run", "cms:setup"]
+    environment: &cms-env
+      DATABASE_URL: postgresql://nammaoffice:${POSTGRES_PASSWORD}@postgres:5432/nammaoffice
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set the HTTPS public origin}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set a random auth secret}
+      CMS_DATA_DIR: /data
+      CMS_SEED_SOURCE: ${CMS_SEED_SOURCE:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      CMS_GOOGLE_WORKSPACE_DOMAIN: ${CMS_GOOGLE_WORKSPACE_DOMAIN:-}
+      CMS_ALLOWED_EMAILS: ${CMS_ALLOWED_EMAILS:-}
+      CMS_MAIL_MODE: ${CMS_MAIL_MODE:-local}
+      CMS_MAIL_FROM: ${CMS_MAIL_FROM:-}
+      CMS_MAIL_REPLY_TO: ${CMS_MAIL_REPLY_TO:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      CMS_BOOTSTRAP_EMAIL: ${CMS_BOOTSTRAP_EMAIL:?Set the first administrator email}
+    volumes: ["media:/data"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      media-init: {condition: service_completed_successfully}
+    networks: [internal]
   web:
-    image: ${WEBSITE_IMAGE:-nammaoffice-production:20261112}
     build:
       context: .
       target: web
@@ -9,29 +54,55 @@ services:
         NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
         NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID:-}
         NEXT_PUBLIC_META_PIXEL_ID: ${NEXT_PUBLIC_META_PIXEL_ID:-}
-        FORMS_MODE: ${FORMS_MODE:-embed}
-        ZOHO_EMBED_URL_BOOKINGS: ${ZOHO_EMBED_URL_BOOKINGS:-}
-        ZOHO_EMBED_URL_COMPANY: ${ZOHO_EMBED_URL_COMPANY:-}
-        ZOHO_EMBED_URL_SERVICE_REQUEST: ${ZOHO_EMBED_URL_SERVICE_REQUEST:-}
-        ZOHO_EMBED_URL_USER: ${ZOHO_EMBED_URL_USER:-}
-        ZOHO_EMBED_URL_VENDOR: ${ZOHO_EMBED_URL_VENDOR:-}
-    env_file:
-      - ${WEBSITE_ENV_FILE:-/etc/nammaoffice/production.env}
     environment:
-      CLIENT_DATA_DIR: /data/clients
-    volumes:
-      - /srv/nammaoffice-production-data:/data
-    ports:
-      - "127.0.0.1:3002:3000"
-    restart: unless-stopped
+      <<: *cms-env
+      PUBLIC_FORMS_MODE: ${PUBLIC_FORMS_MODE:-live}
+      PUBLIC_FORMS_TRUST_PROXY: ${PUBLIC_FORMS_TRUST_PROXY:-false}
+      ZOHO_FORM_URL_BOOKINGS: ${ZOHO_FORM_URL_BOOKINGS:-}
+      ZOHO_FORM_URL_COMPANY: ${ZOHO_FORM_URL_COMPANY:-}
+      ZOHO_FORM_URL_USER: ${ZOHO_FORM_URL_USER:-}
+      ZOHO_FORM_URL_VENDOR: ${ZOHO_FORM_URL_VENDOR:-}
+      ZOHO_FORM_URL_SERVICE_REQUEST: ${ZOHO_FORM_URL_SERVICE_REQUEST:-}
+      ZOHO_UPLOAD_ENDPOINT: ${ZOHO_UPLOAD_ENDPOINT:-https://in2-files.zohopublic.in}
+      FORMS_MODE: ${FORMS_MODE:-custom}
+      ZOHO_EMBED_URL_BOOKINGS: ${ZOHO_EMBED_URL_BOOKINGS:-}
+      ZOHO_EMBED_URL_COMPANY: ${ZOHO_EMBED_URL_COMPANY:-}
+      ZOHO_EMBED_URL_USER: ${ZOHO_EMBED_URL_USER:-}
+      ZOHO_EMBED_URL_VENDOR: ${ZOHO_EMBED_URL_VENDOR:-}
+      ZOHO_EMBED_URL_SERVICE_REQUEST: ${ZOHO_EMBED_URL_SERVICE_REQUEST:-}
+    volumes: ["media:/data"]
+    ports: ["127.0.0.1:${CMS_HTTP_PORT:-3000}:3000"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 15s
+      interval: 30s
       timeout: 5s
       start_period: 20s
       retries: 3
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+    networks: [internal]
+  worker:
+    build: {context: ., target: worker}
+    environment: *cms-env
+    volumes: ["media:/data"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+    networks: [internal]
+  backup:
+    profiles: [ops]
+    build: {context: ., target: backup}
+    environment:
+      <<: *cms-env
+      CMS_BACKUP_KEY: ${CMS_BACKUP_KEY:-}
+      CMS_BACKUP_DIR: /data/backups
+    volumes: ["media:/data"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [internal]
+volumes:
+  database:
+  media:
+networks:
+  internal:

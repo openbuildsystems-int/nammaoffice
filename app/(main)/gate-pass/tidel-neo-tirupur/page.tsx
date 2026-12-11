@@ -1,15 +1,16 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { BookingsForm } from "@/components/forms/BookingsForm";
 import { ZohoFormEmbed } from "@/components/forms/ZohoFormEmbed";
 import { FormPageShell } from "@/components/sections/FormPageShell";
 import { embedUrlFor } from "@/lib/forms/mode";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/gate-pass/tidel-neo-tirupur" },
+export const metadata: Metadata = pageMetadata({
   title: "Gate Pass - Tirupur TIDEL NEO",
-  description:
-    "Request a visitor gate pass for the Tirupur TIDEL NEO technology park. Provide visitor details, host company, and time of visit.",
-};
+  description: "Request a visitor gate pass for the Tirupur TIDEL NEO technology park. Provide visitor details, host company, and time of visit.",
+  path: "/gate-pass/tidel-neo-tirupur",
+  robots: { index: false, follow: true },
+});
 
 export default function TirupurTidelGatePassPage() {
   const embed = embedUrlFor("bookings");

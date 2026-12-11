@@ -1,0 +1,6 @@
+/* Hosted forms already provide their own spacing. Keep the full card width
+   available to their responsive layout; native forms retain the usual inset. */
+.card:has(iframe) {
+  padding: 0;
+  overflow: hidden;
+}

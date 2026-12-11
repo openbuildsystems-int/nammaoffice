@@ -1,15 +1,16 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { FormPageShell } from "@/components/sections/FormPageShell";
 import { ServiceRequestForm } from "@/components/forms/ServiceRequestForm";
 import { ZohoFormEmbed } from "@/components/forms/ZohoFormEmbed";
 import { embedUrlFor } from "@/lib/forms/mode";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/service-request" },
+export const metadata: Metadata = pageMetadata({
   title: "Service Request",
-  description:
-    "Raise a service-desk ticket with the NammaOffice centre team - facilities, AC, WiFi, housekeeping, IT or anything else that needs attention at your branch.",
-};
+  description: "Raise a service-desk ticket with the NammaOffice centre team - facilities, AC, WiFi, housekeeping, IT or anything else that needs attention at your branch.",
+  path: "/service-request",
+  robots: { index: false, follow: true },
+});
 
 export default function ServiceRequestPage() {
   const embed = embedUrlFor("serviceRequest");

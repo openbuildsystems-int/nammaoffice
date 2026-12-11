@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { PublicFormError, usePublicFormSubmission } from "./usePublicFormSubmission";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
@@ -10,14 +11,14 @@ import { Radio } from "@/components/ui/Radio";
 import { FormSection } from "@/components/ui/FormSection";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { CheckCircle2 } from "lucide-react";
-import { cities, locations } from "@/lib/data/locations";
+import { useLocationDirectory } from "@/components/providers/LocationDirectory";
 import {
   BOOKING_CENTRES_NOT_IN_ZOHO,
   getBookingRooms,
-  getGatePassZohoVenue,
 } from "@/lib/data/zoho-venues";
 import { scrollToFirstError } from "@/lib/forms/scrollToFirstError";
-import { isValidEmail, phoneDigits } from "@/lib/forms/validators";
+import { isValidEmail, isValidPhone } from "@/lib/forms/validators";
+import { parseBookingDateTime } from "@/lib/forms/booking-date";
 
 const REQUEST_TYPES = [
   {
@@ -43,37 +44,6 @@ const DURATIONS = [
   { value: "4:00 Hrs", label: "Half day (4 hrs)" },
   { value: "8:00 Hrs", label: "Full day (8 hrs)" },
 ];
-
-// Booking-mode venues are grouped by city (one <optgroup> per city) so
-// long centre lists read scannably on mobile. Centres not yet present in
-// the Zoho Bookings form are filtered out - adding them in Zoho admin and
-// in lib/data/zoho-venues.ts will surface them here automatically.
-const ALL_VENUE_GROUPS = cities
-  .map((c) => ({
-    label: c.name,
-    options: locations
-      .filter(
-        (l) =>
-          l.city === c.slug &&
-          !BOOKING_CENTRES_NOT_IN_ZOHO.has(`${l.city}/${l.slug}`) &&
-          getBookingRooms(`${l.city}/${l.slug}`).length > 0,
-      )
-      .map((l) => ({
-        value: `${l.city}/${l.slug}`,
-        label: l.name,
-      })),
-  }))
-  .filter((g) => g.options.length > 0);
-
-// Gate-pass is a TIDEL-park-only service. Mirror the physical workflow
-// instead of letting customers pick a non-TIDEL centre and getting
-// confused at reception.
-const GATE_PASS_VENUE_OPTIONS = locations
-  .filter((l) => getGatePassZohoVenue(`${l.city}/${l.slug}`))
-  .map((l) => ({
-    value: `${l.city}/${l.slug}`,
-    label: `${l.name} - ${l.city.charAt(0).toUpperCase() + l.city.slice(1)}`,
-  }));
 
 interface FormState {
   requestType: "booking" | "gate-pass";
@@ -110,6 +80,39 @@ export function BookingsForm({
   defaultVenue = "",
   lockVenue = false,
 }: BookingsFormProps) {
+  const { cities, locations } = useLocationDirectory();
+// Booking-mode venues are grouped by city (one <optgroup> per city) so
+// long centre lists read scannably on mobile. Centres not yet present in
+// the Zoho Bookings form are filtered out - adding them in Zoho admin and
+// in lib/data/zoho-venues.ts will surface them here automatically.
+const ALL_VENUE_GROUPS = cities
+  .map((c) => ({
+    label: c.name,
+    options: locations
+      .filter(
+        (l) =>
+          l.city === c.slug &&
+          !BOOKING_CENTRES_NOT_IN_ZOHO.has(`${l.city}/${l.slug}`) &&
+          getBookingRooms(`${l.city}/${l.slug}`).length > 0,
+      )
+      .map((l) => ({
+        value: `${l.city}/${l.slug}`,
+        label: l.name,
+      })),
+  }))
+  .filter((g) => g.options.length > 0);
+
+// Gate-pass is a TIDEL-park-only service. Mirror the physical workflow
+// instead of letting customers pick a non-TIDEL centre and getting
+// confused at reception.
+const GATE_PASS_VENUE_OPTIONS = locations
+  .filter((l) => l.slug === "tidel-neo")
+  .map((l) => ({
+    value: `${l.city}/${l.slug}`,
+    label: `${l.name} - ${l.city.charAt(0).toUpperCase() + l.city.slice(1)}`,
+  }));
+
+
   const [form, setForm] = useState<FormState>({
     requestType: defaultRequestType,
     companyName: "",
@@ -128,8 +131,7 @@ export function BookingsForm({
     honeypot: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [serverError, setServerError] = useState<string | null>(null);
+  const { formRef, pending, status, serverError, submit, clearServerError } = usePublicFormSubmission();
   // Earliest selectable slot: 30 min from when the form mounted. Computed once
   // in a lazy initializer so render stays pure (no Date.now() during render).
   const [minDateTime] = useState(() => new Date(Date.now() + 30 * 60 * 1000));
@@ -163,18 +165,16 @@ export function BookingsForm({
     if (form.bookingPersonEmail && !isValidEmail(form.bookingPersonEmail)) {
       errs.bookingPersonEmail = "Enter a valid email";
     }
-    if (form.bookingPersonContact) {
-      const digits = phoneDigits(form.bookingPersonContact);
-      if (digits.length < 10 || digits.length > 12) {
-        errs.bookingPersonContact = "Enter a valid phone number (10–12 digits)";
-      }
-    }
+    if (form.bookingPersonContact && !isValidPhone(form.bookingPersonContact, 12)) errs.bookingPersonContact = "Enter a valid phone number (10–12 digits)";
     if (
       form.numParticipants &&
-      (!/^\d+$/.test(form.numParticipants) || parseInt(form.numParticipants, 10) < 1)
+      !/^[1-9]\d{0,3}$/.test(form.numParticipants)
     ) {
-      errs.numParticipants = "Enter a number of 1 or more";
+      errs.numParticipants = "Enter a whole number from 1 to 9,999";
     }
+    if (form.bookingDateTime && !parseBookingDateTime(form.bookingDateTime)) errs.bookingDateTime = "Choose a valid booking date and time";
+    const availableVenues = form.requestType === "gate-pass" ? GATE_PASS_VENUE_OPTIONS : ALL_VENUE_GROUPS.flatMap(group => group.options);
+    if (form.venue && !availableVenues.some(option => option.value === form.venue)) errs.venue = "Choose an available venue for this request";
     if (
       form.requestType === "booking" &&
       form.venue &&
@@ -192,35 +192,22 @@ export function BookingsForm({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (pending.current) return;
     if (form.honeypot) return; // Bot submission - silently drop.
-    setServerError(null);
+    clearServerError();
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
-      scrollToFirstError();
+      scrollToFirstError(e.currentTarget);
       return;
     }
     setErrors({});
-    setStatus("loading");
 
-    try {
-      const res = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setServerError(
-          data?.error ?? "Something went wrong. Please try again, or call +91 9092109213.",
-        );
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-    } catch {
-      setStatus("error");
-    }
+    await submit(() => fetch("/api/bookings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(Object.entries(form).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value]))),
+    }));
   }
 
   if (status === "success") {
@@ -241,7 +228,8 @@ export function BookingsForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-8">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={status === "loading"} className="space-y-8">
+      <fieldset disabled={status === "loading"} className="min-w-0 border-0 p-0 space-y-8">
       {/* Honeypot - hidden from real users, visible to bots */}
       <input
         type="text"
@@ -260,7 +248,12 @@ export function BookingsForm({
           name="requestType"
           options={REQUEST_TYPES}
           value={form.requestType}
-          onChange={(v) => update("requestType", v as "booking" | "gate-pass")}
+          onChange={(v) => {
+            update("requestType", v as "booking" | "gate-pass");
+            const available = v === "gate-pass" ? GATE_PASS_VENUE_OPTIONS : ALL_VENUE_GROUPS.flatMap(group => group.options);
+            if (!available.some(option => option.value === form.venue)) update("venue", "");
+            update("room", "");
+          }}
           layout="cards"
           required
         />
@@ -376,6 +369,7 @@ export function BookingsForm({
             label="No of Participants"
             type="number"
             min="1"
+            max="9999"
             required
             value={form.numParticipants}
             onChange={(e) => update("numParticipants", e.target.value)}
@@ -429,11 +423,8 @@ export function BookingsForm({
             : "Submit booking"}
       </Button>
 
-      {status === "error" && (
-        <p className="text-sm text-red-500 font-sans text-center">
-          {serverError ?? "Something went wrong. Please try again, or call +91 9092109213."}
-        </p>
-      )}
+      </fieldset>
+      <PublicFormError message={serverError} />
     </form>
   );
 }

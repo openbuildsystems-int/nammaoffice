@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { PublicFormError, usePublicFormSubmission } from "./usePublicFormSubmission";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
@@ -10,7 +11,7 @@ import { FormSection } from "@/components/ui/FormSection";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { CheckCircle2 } from "lucide-react";
 import { scrollToFirstError } from "@/lib/forms/scrollToFirstError";
-import { isValidEmail, isValidPhone } from "@/lib/forms/validators";
+import { isValidEmail, isValidPhone, dateRangeError } from "@/lib/forms/validators";
 
 // Matches the "Which areas of the co-working space are you interested in?"
 // dropdown on the Zoho CompanyRegistrationForm1.
@@ -96,8 +97,7 @@ export function CompanyRegistrationForm() {
   const [companyLogo, setCompanyLogo] = useState<File | null>(null);
   const [businessCard, setBusinessCard] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const { formRef, pending, status, serverError, submit, clearServerError } = usePublicFormSubmission();
 
   function clearError(key: string) {
     setErrors((e) => {
@@ -136,6 +136,10 @@ export function CompanyRegistrationForm() {
     }
     if (!form.startDate) errs.startDate = "Required";
     if (!form.endDate) errs.endDate = "Required";
+    if (form.startDate && form.endDate) {
+      const message = dateRangeError(form.startDate, form.endDate);
+      if (message) errs.endDate = message;
+    }
     if (!companyLogo) errs.companyLogo = "Company logo is required";
     if (!businessCard) errs.businessCard = "Business card / ID photo is required";
     if (!form.agreeTerms) errs.agreeTerms = "Please accept the terms & conditions";
@@ -144,37 +148,23 @@ export function CompanyRegistrationForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setServerError(null);
+    if (pending.current) return;
+    clearServerError();
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
-      scrollToFirstError();
+      scrollToFirstError(e.currentTarget);
       return;
     }
     setErrors({});
-    setStatus("loading");
 
     const fd = new FormData();
-    Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
+    Object.entries(form).forEach(([k, v]) => fd.append(k, typeof v === "string" ? v.trim() : String(v)));
     if (gstDoc) fd.append("gstDoc", gstDoc);
     if (companyLogo) fd.append("companyLogo", companyLogo);
     if (businessCard) fd.append("businessCard", businessCard);
 
-    try {
-      const res = await fetch("/api/company-registration", { method: "POST", body: fd });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setServerError(
-          data?.error ??
-            "Something went wrong. Please try again, or email info@nammaoffice.com.",
-        );
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-    } catch {
-      setStatus("error");
-    }
+    await submit(() => fetch("/api/company-registration", { method: "POST", body: fd }));
   }
 
   if (status === "success") {
@@ -190,7 +180,8 @@ export function CompanyRegistrationForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-8">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={status === "loading"} className="space-y-8">
+      <fieldset disabled={status === "loading"} className="min-w-0 border-0 p-0 space-y-8">
       {/* Section: Company onboarding details */}
       <FormSection
         title="Company onboarding details"
@@ -227,7 +218,7 @@ export function CompanyRegistrationForm() {
             label="GST Document"
             name="gstDoc"
             accept=".pdf,.jpg,.jpeg,.png"
-            maxSizeMB={15}
+            maxSizeMB={5}
             value={gstDoc}
             onChange={(f) => {
               setGstDoc(f);
@@ -341,8 +332,8 @@ export function CompanyRegistrationForm() {
           <FileUpload
             label="Company Logo"
             name="companyLogo"
-            accept=".jpg,.jpeg,.png,.svg,.webp"
-            maxSizeMB={15}
+            accept=".jpg,.jpeg,.png,.webp"
+            maxSizeMB={5}
             required
             value={companyLogo}
             onChange={(f) => {
@@ -355,7 +346,7 @@ export function CompanyRegistrationForm() {
             label="Business Card Photo / Employee ID Card"
             name="businessCard"
             accept=".jpg,.jpeg,.png,.pdf,.webp"
-            maxSizeMB={15}
+            maxSizeMB={5}
             required
             value={businessCard}
             onChange={(f) => {
@@ -466,12 +457,8 @@ export function CompanyRegistrationForm() {
         {status === "loading" ? "Submitting…" : "Register"}
       </Button>
 
-      {status === "error" && (
-        <p className="text-sm text-red-500 font-sans text-center">
-          {serverError ??
-            "Something went wrong. Please try again, or email info@nammaoffice.com."}
-        </p>
-      )}
+      </fieldset>
+      <PublicFormError message={serverError} />
     </form>
   );
 }

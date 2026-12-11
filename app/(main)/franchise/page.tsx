@@ -1,7 +1,7 @@
 "use client";
 
+import { useLocationDirectory } from "@/components/providers/LocationDirectory";
 import Image from "next/image";
-import { cities, locations } from "@/lib/data/locations";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -75,9 +75,10 @@ export default function FranchisePage() {
 
 /* ───────────────────────── HERO ───────────────────────── */
 function Hero() {
+  const {cities,locations}=useLocationDirectory();
   return (
     <section className="relative overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-5 lg:px-10 pt-10 lg:pt-16 pb-20">
+      <div className="content-width pt-10 lg:pt-16 pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 items-center">
           {/* Left - copy */}
           <motion.div
@@ -94,7 +95,7 @@ function Hero() {
                 className="eyebrow"
                 style={{ letterSpacing: "0.14em" }}
               >
-                Now inviting partners · FY 25–26
+                Now inviting franchise partners
               </span>
             </div>
             <h1 className="display mt-6 text-[44px] sm:text-[60px] lg:text-[76px]" style={{ color: "var(--ink)" }}>
@@ -134,7 +135,7 @@ function Hero() {
             </div>
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px]" style={{ color: "var(--ink-dim)" }}>
               <div className="flex items-center gap-2">
-                <Check className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} /> Across {locations.length} centres
+                <Check className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} /> Proven across {locations.length} {locations.length===1?"centre":"centres"}
               </div>
               <div className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5" style={{ color: "var(--accent)" }} /> End-to-end playbook
@@ -192,7 +193,7 @@ function Hero() {
                 Inviting partners
               </div>
               <div className="mt-2 display text-[26px] leading-tight" style={{ color: "var(--ink)" }}>
-                FY 25–26
+                Grow with us
               </div>
               <div className="text-[12px] mt-1" style={{ color: "var(--ink-muted)" }}>
                 Tier-2 cities across South India.
@@ -245,13 +246,14 @@ function Hero() {
 
 /* ───────────────────────── STATS BAND ───────────────────────── */
 function StatsBand() {
+  const {cities,locations}=useLocationDirectory();
   const stats = [
-    { k: String(locations.length), l: "Operating centres" },
-    { k: String(cities.length), l: "Cities live" },
+    { k: locations.length, l: "Operating centres" },
+    { k: cities.length, l: "Cities live" },
   ];
   return (
     <section className="relative" style={{ background: "var(--ink-band)", color: "#fff" }}>
-      <div className="max-w-[1440px] mx-auto px-5 lg:px-10 py-12 grid grid-cols-2 divide-x divide-white/10">
+      <div className="content-width py-12 grid grid-cols-2 divide-x divide-white/10">
         {stats.map((s, i) => (
           <motion.div
             key={s.l}
@@ -350,6 +352,7 @@ function WhyPartner() {
 
 /* ───────────────────────── INCLUSIONS ───────────────────────── */
 function Inclusions() {
+  const {cities,locations}=useLocationDirectory();
   const rows = [
     { k: "Site selection & lease", v: "End to end", icon: MapPin },
     { k: "Brand toolkit & playbook", v: "Day one", icon: Sparkles },
@@ -470,7 +473,7 @@ function Inclusions() {
                 className="mt-2 display text-[22px]"
                 style={{ color: "var(--ink)" }}
               >
-                {cities.map((city) => city.name).join(" · ")}
+                {cities.map(city=>city.name).join(" · ")}
               </div>
               <div className="grid grid-cols-2 gap-3 mt-4 text-center">
                 <div>
@@ -870,6 +873,7 @@ function FAQSection() {
 
 /* ───────────────────────── CTA ───────────────────────── */
 function CTA() {
+  const {cities,locations}=useLocationDirectory();
   return (
     <section className="pt-16 lg:pt-24 pb-28 lg:pb-32">
       <div className="max-w-[1280px] mx-auto px-5 lg:px-10">
@@ -953,8 +957,8 @@ function CTA() {
                 {/* Inline proof row */}
                 <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
                   {[
-                    { v: String(locations.length), l: "Centres" },
-                    { v: String(cities.length), l: "Cities" },
+                    { v: locations.length, l: "Centres" },
+                    { v: cities.length, l: "Cities" },
                     { v: "48h", l: "Response" },
                   ].map((p) => (
                     <div key={p.l} className="flex items-baseline gap-2">

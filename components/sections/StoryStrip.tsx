@@ -1,7 +1,7 @@
 "use client";
 
+import { useLocationDirectory } from "@/components/providers/LocationDirectory";
 import Image from "next/image";
-import { cityNames, locations } from "@/lib/data/locations";
 import { motion } from "motion/react";
 import { fadeUp } from "@/lib/motion";
 
@@ -10,6 +10,7 @@ import { fadeUp } from "@/lib/motion";
  * left, two staggered portrait photos on the right with eyebrow captions.
  */
 export function StoryStrip() {
+  const {cities,locations}=useLocationDirectory();
   return (
     <section
       id="about"
@@ -44,9 +45,9 @@ export function StoryStrip() {
               Our first centre opened on Brindavan Road in Salem. Today we
               operate{" "}
               <strong className="font-medium" style={{ color: "var(--ink)" }}>
-                {locations.length} centres
+                {locations.length} {locations.length===1?"centre":"centres"}
               </strong>{" "}
-              across {cityNames} - serving
+              across {cities.map(city=>city.name).join(", ")} - serving
               everyone from solo freelancers to growing teams.
             </motion.p>
             <motion.p

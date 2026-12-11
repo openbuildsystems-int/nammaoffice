@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Proposal {{ cover.date_line.split('|')[0].replace('Ref:', '').strip() }} · {{ cover.client_name }}</title>
+<style>
+/* ---- Page geometry. A4 portrait; 17 mm side margins as in the deck. ---- */
+@page {
+  size: A4;
+  margin: 26mm 17mm 27mm 17mm;
+  @top-left {
+    content: element(hdr-logo);
+    width: 88mm;
+    vertical-align: bottom;
+    padding-bottom: 3.5mm;
+    border-bottom: 0.4pt solid #D9DEE7;
+  }
+  @top-right {
+    content: element(hdr-label);
+    width: 88mm;
+    vertical-align: bottom;
+    padding-bottom: 3.5mm;
+    border-bottom: 0.4pt solid #D9DEE7;
+  }
+  @bottom-center {
+    content: element(ftr);
+    width: 176mm;
+    vertical-align: top;
+    padding-top: 3mm;
+  }
+}
+@page cover {
+  margin: 0;
+  background: #14213D;
+  @top-left { content: none; border: none; }
+  @top-right { content: none; border: none; }
+  @bottom-center { content: none; }
+}
+
+/* ---- Type. Carlito is metric-compatible with the deck's Calibri. ---- */
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: Carlito, Calibri, "DejaVu Sans", "Liberation Sans", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.3;
+  color: #2B2F33;
+}
+p { margin: 0; }
+h1 { margin: 4mm 0 0; font-size: 26pt; font-weight: 700; color: #14213D; line-height: 1.15; }
+.subtitle { margin: 1.5mm 0 0; font-size: 11pt; color: #667085; }
+.kicker { font-size: 9.5pt; font-weight: 700; letter-spacing: 0.6pt; color: #00A9E0; text-transform: uppercase; }
+.label { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.4pt; color: #14213D; text-transform: uppercase; }
+.muted { color: #667085; }
+.link { color: #0078A7; text-decoration: none; word-break: break-all; }
+img { display: block; }
+
+/* running header / footer */
+#hdr-logo { position: running(hdr-logo); }
+#hdr-logo img { height: 10mm; width: auto; max-width: 70mm; object-fit: contain; object-position: left center; }
+#hdr-logo .brandtext { font-size: 14pt; font-weight: 700; color: #14213D; letter-spacing: 1pt; }
+.hdr-label { position: running(hdr-label); text-align: right; }
+.hdr-label .sec { font-size: 9.5pt; font-weight: 700; letter-spacing: 0.6pt; color: #14213D; }
+.hdr-label .pg { font-size: 8.5pt; color: #667085; }
+.hdr-label .pg::after { content: "Page " counter(page); }
+#ftr { position: running(ftr); border-top: 0.4pt solid #D9DEE7; padding-top: 2.5mm; font-size: 8pt; color: #667085; line-height: 1.45; }
+#ftr .l1 { font-size: 9pt; color: #14213D; }
+#ftr .l1 b { font-weight: 700; }
+#ftr .row { display: flex; justify-content: space-between; }
+#ftr .contact { color: #0078A7; }
+
+/* watermark for the draft preview: repeated on every page */
+.wm {
+  position: fixed;
+  top: 118mm;
+  left: 0;
+  width: 210mm;
+  text-align: center;
+  transform: rotate(-28deg);
+  font-size: 40pt;
+  font-weight: 700;
+  letter-spacing: 3pt;
+  color: rgba(0, 169, 224, 0.20);
+  z-index: 10;
+}
+
+/* ---- Cover: fixed composition on a navy page. Positions are the deck's. ---- */
+.cover { page: cover; position: relative; width: 210mm; height: 297mm; overflow: hidden; color: #FFFFFF; }
+.cover .abs { position: absolute; left: 17mm; width: 177mm; }
+.cover .logo { top: 22mm; height: 13mm; width: auto; max-width: 100mm; object-fit: contain; object-position: left center; }
+.cover .logo-text { top: 22mm; font-size: 22pt; font-weight: 700; letter-spacing: 1.5pt; }
+.cover .kicker { top: 70mm; }
+.cover .client { top: 77mm; font-weight: 700; line-height: 1.12; }
+.cover .client.s36 { font-size: 36pt; }
+.cover .client.s28 { font-size: 28pt; }
+.cover .client.s22 { font-size: 22pt; }
+.cover .client.s18 { font-size: 18pt; }
+.cover .sub { top: 107mm; font-size: 13.5pt; color: #AFC0DA; }
+.cover .rule { top: 121mm; border-top: 0.6pt solid #22345C; }
+.cover .card { position: absolute; top: 131mm; width: 56mm; height: 36mm; margin: 0; background: #22345C; border: 0.6pt solid #2E4370; border-radius: 3mm; box-sizing: border-box; padding: 4mm 5mm; overflow: hidden; }
+.cover .card .cl { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.4pt; color: #00A9E0; }
+.cover .card .cv { margin-top: 1.5mm; font-size: 18pt; font-weight: 700; color: #FFFFFF; line-height: 1.1; white-space: nowrap; overflow: hidden; }
+.cover .card .cv.small { font-size: 14pt; margin-top: 2.2mm; }
+.cover .card .cv.tiny { font-size: 11.5pt; margin-top: 3mm; }
+.cover .card .cc { margin-top: 1mm; font-size: 9.5pt; line-height: 1.2; color: #AFC0DA; overflow-wrap: anywhere; }
+.cover .card .cc.long { font-size: 8.5pt; }
+.cover .basis-h { top: 174mm; }
+.cover .basis { top: 184mm; max-height: 61mm; overflow: hidden; }
+.cover .basis .line { display: flex; gap: 2mm; min-height: 11.3mm; font-size: 10.5pt; color: #DCE4F0; }
+.cover .basis .tick { width: 4.5mm; font-size: 11.5pt; font-weight: 700; color: #00A9E0; }
+.cover .prepared { top: 247mm; height: 18mm; background: #22345C; border: 0.6pt solid #2E4370; border-radius: 3mm; box-sizing: border-box; display: flex; align-items: center; padding: 0 6mm; font-size: 11pt; font-weight: 700; }
+.cover .dateline { top: 272mm; font-size: 9pt; color: #8FA3C4; }
+.cover .bottomlines { top: 279mm; }
+.cover .contact { font-size: 9pt; color: #00A9E0; line-height: 1.3; }
+.cover .gst { margin-top: 1.2mm; font-size: 8pt; color: #6C81A6; }
+
+/* ---- Inner pages ---- */
+.sheet { break-before: page; }
+/* Bounded pages are exactly one page tall and pin their closing card(s) to the
+   bottom, as the deck does. Pages whose length depends on the deal (a long
+   annexure) stay in flow and may run on. */
+.sheet.anchored { position: relative; height: 243mm; box-sizing: border-box; }
+.sheet.anchored .closing { position: absolute; left: 0; right: 0; bottom: 4mm; }
+.closing .card { margin-top: 4mm; }
+.closing .card:first-child { margin-top: 0; }
+table.kv { width: 100%; border-collapse: collapse; margin-top: 6mm; font-size: 10.5pt; }
+table.kv th { background: #14213D; color: #FFFFFF; font-size: 11pt; font-weight: 700; text-align: left; padding: 1.8mm 3.5mm; height: 8.6mm; line-height: 1.2; box-sizing: border-box; }
+table.kv td { border-bottom: 0.4pt solid #D9DEE7; padding: 1.4mm 3.5mm; height: 8.3mm; line-height: 1.2; font-size: 10pt; box-sizing: border-box; vertical-align: middle; }
+table.kv td.k { width: 64.8mm; color: #14213D; font-weight: 700; }
+table.kv tr { break-inside: avoid; }
+.card { background: #E9F7FC; border: 0.5pt solid #CFE9F5; border-radius: 3mm; padding: 2.5mm 6mm 3mm; margin-top: 4.5mm; break-inside: avoid; }
+.card.grey { background: #F5F7FA; border-color: #D9DEE7; }
+.card.white { background: #FFFFFF; border-color: #D9DEE7; }
+.card .body { margin-top: 1.2mm; font-size: 9.5pt; line-height: 1.38; }
+.check { display: flex; gap: 2mm; min-height: 6.4mm; align-items: flex-start; margin-top: 2.6mm; font-size: 10.5pt; }
+.check .tick { width: 4.5mm; flex: none; font-size: 11.5pt; font-weight: 700; color: #0F7A5C; line-height: 1.1; }
+.section-h { margin-top: 8mm; }
+table.cols { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1mm; }
+table.cols.section-h { margin-top: 7mm; }
+/* Amenity rows can break across pages; each label stays together and the
+   column heading repeats. Site details follow in their own block. */
+.amenity-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 7mm; }
+.amenity-table th { text-align: left; padding-bottom: 2mm; }
+.amenity-table td { width: 50%; vertical-align: top; padding: 1.4mm 4mm 1.4mm 0; }
+.amenity-table tr { break-inside: avoid; }
+.amenity-table .check { margin-top: 0; min-height: 0; }
+.amenity-table .check span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.site-details { break-inside: avoid; margin-top: 5mm; }
+/* Dense site details use a shorter map and more compact facilities. */
+.dense .check { min-height: 5mm; margin-top: 1.1mm; font-size: 9pt; line-height: 1.2; break-inside: avoid; }
+.dense .check .tick { font-size: 10pt; }
+.dense .map { height: 28mm; margin-top: 3.5mm; }
+.dense .facility { font-size: 8.5pt; padding: 1mm 0; }
+.dense .address { font-size: 9.5pt; }
+.dense .card { padding: 2mm 5mm 2.5mm; margin-top: 3.5mm; }
+.dense .card .body { font-size: 9pt; }
+.dense .hr { margin-top: 3.5mm; }
+.facility-grid { column-count: 3; column-gap: 5mm; margin-top: 0.8mm; }
+.facility-grid .facility { break-inside: avoid; font-size: 8pt; line-height: 1.25; padding: 0.8mm 0; }
+.card.dense-card { padding: 1.6mm 5mm 2mm; margin-top: 3mm; }
+.card.dense-card .body { font-size: 8.5pt; line-height: 1.3; }
+.dense-kicker { margin-top: 3mm; }
+table.cols td { vertical-align: top; padding: 0; }
+table.cols td.l { width: 90mm; }
+table.cols td.gap { width: 6mm; }
+table.cols td.r { width: 80mm; }
+.address { font-size: 10.5pt; font-weight: 700; color: #14213D; line-height: 1.35; }
+.map { margin-top: 5mm; width: 80mm; height: 40mm; object-fit: cover; border-radius: 2mm; }
+.caption { margin-top: 1.5mm; font-size: 8pt; color: #667085; }
+.hr { border-top: 0.4pt solid #D9DEE7; margin-top: 5mm; }
+.facility { border-bottom: 0.4pt solid #D9DEE7; padding: 1.4mm 0; font-size: 9.5pt; line-height: 1.3; }
+.facility .fl { color: #14213D; font-weight: 700; }
+.facility .fl::after { content: ': '; }
+
+table.annex { width: 100%; border-collapse: collapse; margin-top: 7mm; font-size: 10.5pt; table-layout: fixed; }
+table.annex th { background: #14213D; color: #FFFFFF; font-weight: 700; font-size: 10pt; text-align: left; padding: 1.8mm 3.5mm; height: 9.1mm; line-height: 1.2; box-sizing: border-box; }
+table.annex td { border-bottom: 0.4pt solid #D9DEE7; padding: 1.4mm 3.5mm; height: 8.6mm; line-height: 1.2; font-size: 10pt; box-sizing: border-box; vertical-align: middle; }
+table.annex .c1 { width: 54.6mm; } table.annex .c2 { width: 69.1mm; } table.annex .c3 { width: 30.5mm; } table.annex .c4 { width: 21.8mm; }
+table.annex td.ok { color: #0F7A5C; font-weight: 700; }
+table.annex tr.total td { font-weight: 700; color: #14213D; background: #F5F7FA; }
+table.annex tr { break-inside: avoid; }
+table.bars { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 2mm; font-size: 9.5pt; }
+table.bars td { padding: 1.3mm 0; vertical-align: middle; }
+table.bars td.bl { width: 50mm; color: #14213D; }
+table.bars td.bt { width: 90mm; }
+table.bars td.bn { width: 36mm; text-align: right; color: #667085; }
+.track { width: 86mm; height: 4.5mm; background: #F5F7FA; border: 0.4pt solid #D9DEE7; border-radius: 1.2mm; overflow: hidden; }
+.fill { display: block; height: 4.5mm; background: #00A9E0; border-radius: 1.2mm; }
+
+.step { display: flex; gap: 4mm; align-items: flex-start; background: #F5F7FA; border: 0.5pt solid #D9DEE7; border-radius: 3mm; padding: 4mm 5mm; margin-top: 4mm; break-inside: avoid; }
+.step .num { flex: none; width: 10mm; height: 10mm; border-radius: 50%; background: #14213D; color: #FFFFFF; font-size: 12pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.step .st { font-size: 11.5pt; font-weight: 700; color: #14213D; }
+.step .sb { margin-top: 1mm; font-size: 9.5pt; line-height: 1.4; }
+table.sign { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; margin-top: 4mm; }
+table.sign td { vertical-align: top; padding: 0; }
+table.sign td.gap { width: 6mm; }
+.sigbox { height: 58mm; box-sizing: border-box; background: #FFFFFF; border: 0.5pt solid #D9DEE7; border-radius: 3mm; padding: 4mm 5mm; position: relative; }
+.sigbox .for { font-size: 11pt; font-weight: 700; color: #14213D; }
+.sigbox .sigline { position: absolute; left: 5mm; right: 5mm; top: 30mm; border-top: 0.4pt solid #D9DEE7; }
+.sigbox .below { position: absolute; left: 5mm; right: 5mm; top: 31mm; font-size: 8.5pt; color: #667085; line-height: 1.5; }
+.sigbox .below .nm { font-size: 10.5pt; font-weight: 700; color: #2B2F33; }
+.sigbox .below .nm.muted { color: #667085; font-weight: 700; }
+.sigbox .below .tt { font-size: 9.5pt; }
+.commercial-sheet table.kv { margin-top: 4mm; }
+.commercial-sheet table.kv td { padding: 1mm 3.5mm; height: 6.6mm; font-size: 9.5pt; }
+.price-caption { display: block; font-size: 8pt; color: #667085; margin-top: 0.3mm; }
+.commercial-sheet .closing { margin-top: 5mm; }
+.addon-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 6mm; font-size: 9pt; }
+.addon-table th { background: #14213D; color: white; text-align: left; padding: 3mm 2mm; }
+.addon-table td { padding: 3mm 2mm; border-bottom: 0.4pt solid #D9DEE7; vertical-align: top; overflow-wrap: anywhere; }
+.addon-table tr { break-inside: avoid; }
+.addon-table .service { width: 38%; }
+.addon-table .amount { text-align: right; }
+.addon-description { font-size: 8.5pt; color: #667085; margin-top: 1mm; white-space: pre-line; }
+.amenity-note { display: block; font-size: 8.5pt; color: #667085; margin-top: 1mm; white-space: pre-line; }
+</style>
+</head>
+<body>
+
+{% if watermark %}<div class="wm">DRAFT · PENDING APPROVAL</div>{% endif %}
+
+{# Running header/footer sources. Laid out once per page by the @page rules. #}
+<div id="hdr-logo">
+  {% if logo_src %}<img src="{{ logo_src }}" alt="{{ company.brand }}">{% else %}<span class="brandtext">{{ company.brand }}</span>{% endif %}
+</div>
+<div id="ftr">
+  <div class="l1">{% if company.signatory_name %}<b>{{ company.signatory_name }}</b>{% endif %}{% if company.signatory_name and company.signatory_title %}   |   {% endif %}{{ company.signatory_title }}</div>
+  <div class="row"><span>{{ footer.tagline }}</span><span>{{ footer.gst_line }}</span></div>
+  <div class="contact">{{ footer.contact_line }}</div>
+</div>
+
+<!-- ================= 1. COVER ================= -->
+<section class="cover">
+  {% if logo_src %}<img class="abs logo" src="{{ logo_src }}" alt="{{ company.brand }}">{% else %}<div class="abs logo-text">{{ company.brand }}</div>{% endif %}
+  <div class="abs kicker">{{ cover.kicker }}</div>
+  <div class="abs client {{ cover.client_size }}">{{ cover.client_name }}</div>
+  <div class="abs sub">{{ cover.subtitle }}</div>
+  <div class="abs rule"></div>
+  {% for s in cover.stats %}
+  <div class="card" style="left: {{ [17, 77.5, 138][loop.index0] }}mm;">
+    <div class="cl">{{ s.label }}</div>
+    <div class="cv {{ s.size }}">{{ s.value }}</div>
+    <div class="cc{{ ' long' if s.caption|length > 40 else '' }}">{{ s.caption }}</div>
+  </div>
+  {% endfor %}
+  <div class="abs kicker basis-h">PROPOSAL BASIS</div>
+  <div class="abs basis">
+    {% for line in cover.basis %}<div class="line"><span class="tick">✓</span><span>{{ line }}</span></div>{% endfor %}
+  </div>
+  <div class="abs prepared">{{ cover.prepared_by }}</div>
+  <div class="abs dateline">{{ cover.date_line }}</div>
+  <div class="abs bottomlines">
+    <div class="contact">{{ cover.contact_line }}</div>
+    <div class="gst">{{ cover.gst_line }}</div>
+  </div>
+</section>
+
+<!-- ================= 2. COMMERCIALS & TERMS ================= -->
+<section class="sheet commercial-sheet">
+  <div class="hdr-label"><div class="sec">{{ sections.commercials }}</div><div class="pg"></div></div>
+  <h1>{{ commercials.title }}</h1>
+  <p class="subtitle">{{ commercials.subtitle }}</p>
+
+  <table class="kv">
+    <thead><tr><th colspan="2">Pricing Details</th></tr></thead>
+    <tbody>
+    {% for k, v in commercials.pricing_rows %}<tr><td class="k">{{ k }}</td><td>{{ v.split("\n")[0] }}{% if "\n" in v %}<span class="price-caption">{{ v.split("\n")[1] }}</span>{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <table class="kv">
+    <thead><tr><th colspan="2">Terms &amp; Conditions</th></tr></thead>
+    <tbody>
+    {% for k, v in commercials.terms_rows %}<tr><td class="k">{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  {% if not addons.rows %}<div class="closing">
+    <div class="card"><div class="label">Basis of pricing</div><div class="body">{{ commercials.basis_text }}</div></div>
+    <div class="card"><div class="label">Validity</div><div class="body">{{ commercials.validity_text }}</div></div>
+  </div>{% endif %}
+</section>
+
+{% if addons.rows %}
+<section class="sheet">
+  <div class="hdr-label"><div class="sec">PREMIUM ADDONS</div><div class="pg"></div></div>
+  <h1>Selected Premium Addons</h1>
+  <p class="subtitle">Additional services quoted for this proposal</p>
+  <p class="price-caption">{{ addons.tax_note }} in all rates and amounts below.</p>
+  <table class="addon-table">
+    <thead><tr><th class="service">Service</th><th>Quantity</th><th>Billing</th><th class="amount">Unit rate</th><th class="amount">Amount</th></tr></thead>
+    <tbody>{% for a in addons.rows %}
+      <tr><td><b>{{ a.name }}</b>{% if a.description %}<div class="addon-description">{{ a.description }}</div>{% endif %}</td><td>{{ a.quantity }} {{ a.unit }}</td><td>{{ a.period }}</td><td class="amount">₹ {{ a.rate }}</td><td class="amount">₹ {{ a.total }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  <div class="card"><div class="label">How these charges apply</div><div class="body">Monthly addons are included in the total monthly cost. One-time addons are charged separately. Usage-based quantities are estimates; actual usage is billed at the quoted rate and is excluded from the monthly total. GST is rounded on each line amount; the total is the sum of those amounts.</div></div>
+  <div class="card"><div class="label">Basis of pricing</div><div class="body">{{ commercials.basis_text }}</div></div>
+  <div class="card"><div class="label">Validity</div><div class="body">{{ commercials.validity_text }}</div></div>
+</section>
+{% endif %}
+<!-- ================= 3. AMENITIES & LOCATION ================= -->
+<section class="sheet amenities-sheet">
+  <div class="hdr-label"><div class="sec">{{ sections.amenities }}</div><div class="pg"></div></div>
+  <h1>{{ amenities.title }}</h1>
+  <p class="subtitle">{{ amenities.subtitle }}</p>
+
+  <table class="amenity-table">
+    <thead><tr><th colspan="2"><div class="kicker">Amenities &amp; inclusions</div></th></tr></thead>
+    <tbody>
+      {% for row in amenities.entries|batch(2) %}
+      <tr>{% for a in row %}<td><div class="check"><span class="tick">✓</span><span>{{ a }}{% if amenities.notes.get(a) %}<span class="amenity-note">{{ amenities.notes[a] }}</span>{% endif %}</span></div></td>{% endfor %}{% if row|length == 1 %}<td></td>{% endif %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="site-details">
+  <table class="cols {{ amenities.density }}"><tr>
+    <td class="l">
+      <div class="kicker">Operational fit</div>
+      {% for f in amenities.operational_fit %}<div class="check"><span class="tick">✓</span><span>{{ f }}</span></div>{% endfor %}
+      <div class="card grey">
+        <div class="label">Parking</div>
+        {% for p in amenities.parking_lines %}<div class="body">{{ p }}</div>{% endfor %}
+      </div>
+    </td>
+    <td class="gap"></td>
+    <td class="r">
+      <div class="kicker">Location</div>
+      <div class="card" style="margin-top: 3mm;">
+        <div class="address">{% for l in amenities.address_lines %}{{ l }}{% if not loop.last %}, {% endif %}{% endfor %}</div>
+        {% if amenities.maps_url %}<div style="margin-top: 3mm;"><a class="link" href="{{ amenities.maps_url }}" style="font-size: 8.5pt;">{% if amenities.maps_url|length > 60 %}Open in Google Maps ↗{% else %}{{ amenities.maps_url }}{% endif %}</a></div>{% endif %}
+      </div>
+      {% if map_src %}
+      <img class="map" src="{{ map_src }}" alt="Site map">
+      <div class="caption">{{ amenities.map_caption }}</div>
+      {% endif %}
+      {% if amenities.facilities and amenities.density != 'dense' %}
+      <div class="kicker" style="margin-top: 6mm;">Site facilities</div>
+      <div style="margin-top: 1.5mm;">
+        {% for f in amenities.facilities %}<div class="facility"><span class="fl">{{ f.label }}</span><span class="fv">{{ f.value }}</span></div>{% endfor %}
+      </div>
+      {% endif %}
+    </td>
+  </tr></table>
+  {% if amenities.facilities and amenities.density == 'dense' %}
+  {# Dense tier: facilities run full width in three columns so the map column's height never depends on how many a site lists. #}
+  <div class="kicker dense-kicker">Site facilities</div>
+  <div class="facility-grid">
+    {% for f in amenities.facilities %}<div class="facility"><span class="fl">{{ f.label }}</span><span class="fv">{{ f.value }}</span></div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="closing">
+    <div class="card {{ 'dense-card' if amenities.density == 'dense' else '' }}"><div class="label">Included as standard</div><div class="body">{{ amenities.included_note }}</div></div>
+  </div>
+  </div>
+</section>
+
+<!-- ================= 4. CONFIGURATION & COMPLIANCE ================= -->
+<section class="sheet {{ 'anchored' if annexure.anchored else '' }}">
+  <div class="hdr-label"><div class="sec">{{ sections.annexure }}</div><div class="pg"></div></div>
+  <h1>{{ annexure.title }}</h1>
+  <p class="subtitle">{{ annexure.subtitle }}</p>
+
+  <table class="annex">
+    <thead><tr><th class="c1">Client Requirement</th><th class="c2">Proposed Configuration</th><th class="c3">Seat Equivalent</th><th class="c4">Status</th></tr></thead>
+    <tbody>
+    {% for r in annexure.rows %}
+    <tr><td class="c1">{{ r.requirement }}</td><td class="c2">{{ r.proposed }}</td><td class="c3">{{ r.seats }}</td><td class="c4 ok">✓</td></tr>
+    {% endfor %}
+    <tr class="total"><td class="c1">{{ annexure.total_label }}</td><td class="c2"></td><td class="c3">{{ annexure.total_seats }}</td><td class="c4 ok">✓</td></tr>
+    {% for k, v in annexure.fixed_rows %}
+    <tr><td class="c1">{{ k }}</td><td class="c2">{{ v }}</td><td class="c3">—</td><td class="c4 ok">✓</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+
+
+  <div class="closing">
+    <div class="card"><div class="label">Compliance summary</div><div class="body">{{ annexure.compliance_text }}</div></div>
+  </div>
+</section>
+
+<!-- ================= 5. NEXT STEPS & ACCEPTANCE ================= -->
+<section class="sheet anchored">
+  <div class="hdr-label"><div class="sec">{{ sections.next_steps }}</div><div class="pg"></div></div>
+  <h1>{{ next_steps.title }}</h1>
+  <p class="subtitle">{{ next_steps.subtitle }}</p>
+
+  <div style="margin-top: 4mm;">
+  {% for title, body in next_steps.steps %}
+    <div class="step"><div class="num">{{ loop.index }}</div><div><div class="st">{{ title }}</div><div class="sb">{{ body }}</div></div></div>
+  {% endfor %}
+  </div>
+
+  <div class="kicker section-h">Acceptance</div>
+  <table class="sign"><tr>
+    <td>
+      <div class="sigbox">
+        <div class="for">{{ next_steps.for_company }}</div>
+        <div class="sigline"></div>
+        <div class="below">Signature<br>{% if company.signatory_name %}<span class="nm">{{ company.signatory_name }}</span><br>{% endif %}{% if company.signatory_title %}<span class="tt">{{ company.signatory_title }}</span><br>{% endif %}Date:</div>
+      </div>
+    </td>
+    <td class="gap"></td>
+    <td>
+      <div class="sigbox">
+        <div class="for">{{ next_steps.for_client }}</div>
+        <div class="sigline"></div>
+        <div class="below">Signature<br><span class="nm muted">Name</span><br><span class="tt">Authorised Signatory</span><br>Date:</div>
+      </div>
+    </td>
+  </tr></table>
+
+  <div class="closing">
+    <div class="card"><div class="label">Warm regards</div><div class="body">{{ next_steps.regards_line }}<br>{{ next_steps.regards_text }}</div></div>
+  </div>
+</section>
+
+</body>
+</html>

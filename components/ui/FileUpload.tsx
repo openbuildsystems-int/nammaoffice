@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { Upload, X, FileText, Image as ImageIcon } from "lucide-react";
 import { useRef, useState } from "react";
+import { attachmentSelectionError } from "@/lib/forms/validators";
 
 interface FileUploadProps {
   label: string;
@@ -20,7 +21,7 @@ export function FileUpload({
   label,
   name,
   accept = ".jpg,.jpeg,.png,.pdf",
-  maxSizeMB = 15,
+  maxSizeMB = 5,
   required,
   helperText,
   error,
@@ -33,13 +34,12 @@ export function FileUpload({
 
   function handleSelect(file: File | null) {
     setLocalError(null);
-    if (!file) {
-      onChange(null);
-      return;
-    }
-    const sizeMB = file.size / (1024 * 1024);
-    if (sizeMB > maxSizeMB) {
-      setLocalError(`File too large - max ${maxSizeMB} MB. Yours is ${sizeMB.toFixed(1)} MB.`);
+    // Cancelling the picker must retain a previously selected attachment.
+    if (!file) return;
+    const message = attachmentSelectionError(file, accept, maxSizeMB);
+    if (message) {
+      setLocalError(message);
+      if (inputRef.current) inputRef.current.value = "";
       return;
     }
     onChange(file);
@@ -51,11 +51,11 @@ export function FileUpload({
     if (inputRef.current) inputRef.current.value = "";
   }
 
-  const showError = error || localError;
+  const showError = localError || error;
   const isImage = value?.type.startsWith("image/");
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="relative flex flex-col gap-1.5" data-invalid={showError ? "true" : undefined} data-invalid-upload={localError ? "true" : undefined}>
       <label htmlFor={id} className="text-sm font-medium font-sans text-warm-charcoal">
         {label}
         {required && <span className="text-[var(--color-gold-deep)] ml-0.5">*</span>}
@@ -66,13 +66,17 @@ export function FileUpload({
         name={name}
         type="file"
         accept={accept}
-        aria-invalid={showError ? true : undefined}
+        aria-describedby={showError ? `${id}-error` : undefined}
         className="sr-only"
         onChange={(e) => handleSelect(e.target.files?.[0] ?? null)}
       />
       {!value ? (
         <button
           type="button"
+          data-error-focus
+          data-invalid={showError ? "true" : undefined}
+          aria-describedby={showError ? `${id}-error` : undefined}
+          aria-label={`Upload ${label}`}
           onClick={() => inputRef.current?.click()}
           className={cn(
             "flex flex-col items-center justify-center gap-2 px-4 py-6 rounded-brand border-2 border-dashed",
@@ -113,10 +117,11 @@ export function FileUpload({
           </button>
         </div>
       )}
+      {value && <button type="button" data-error-focus data-invalid={showError ? "true" : undefined} aria-describedby={showError ? `${id}-error` : undefined} onClick={() => inputRef.current?.click()} className="self-start text-sm underline text-[var(--color-gold-deep)]">Choose another file</button>}
       {helperText && !showError && (
         <p className="text-xs text-[var(--color-ink-secondary)]">{helperText}</p>
       )}
-      {showError && <p className="text-sm text-red-500 font-sans">{showError}</p>}
+      {showError && <p id={`${id}-error`} role="alert" className="text-sm text-red-500 font-sans">{showError}</p>}
     </div>
   );
 }

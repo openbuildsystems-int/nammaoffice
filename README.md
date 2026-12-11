@@ -1,36 +1,15 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NammaOffice
 
-## Getting Started
+The public website, staff admin workspace and Opportunities portal run on Next.js with PostgreSQL, persistent media storage and a background worker. Proposal PDFs use the bundled Python renderer.
 
-First, run the development server:
+## Local development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Use Node.js 24, install dependencies with `npm ci`, and follow [the local CMS setup guide](docs/vps-cms.md). `npm run cms:dev` starts the local application and worker. Runtime secrets and development data stay outside Git.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run `npm test` for unit tests. `npm run cms:verify` exercises the isolated database, production-mode application and browser scenarios; see the setup guide for prerequisites.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production and CI
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Production runs on Hostinger behind Caddy. The current CMS deployment, preserved production content, data volumes and rollback procedure are documented in [the production launch record](docs/production-cms-launch-2026-12-11.md).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Production hosting
-
-`nammaoffice.com` and `www.nammaoffice.com` run on the existing Hostinger VPS, with Caddy managing HTTPS and automatic certificate renewal. The application uses a Docker container and persistent disk storage for client logos.
-
-See [the migration and deployment guide](docs/hostinger-migration.md) for the live release, verification results, deployment commands and recovery procedure. GitHub Actions runs storage tests and a production build; releases to Hostinger are manual. Automatic Vercel deployments are disabled.
+GitHub Actions runs **unit tests and a production build** on pushes and pull requests to `main`. This is verification-only CI: it does not deploy to Hostinger or Vercel. Hostinger releases remain manual, and `vercel.json` disables Vercel Git deployments. Pushing or merging code does not change the live website or database.

@@ -1,0 +1,51 @@
+'use client';
+import { useState, type FormEvent } from 'react';
+import useSWR from 'swr';
+import { Eye, EyeOff, Plus } from 'lucide-react';
+import { request } from '@/lib/studio/client';
+import { reviewChecks, checkLabels, reviewProviders, reviewProviderLabels, reviewDefaultModels, reviewDestination, type ReviewProvider, type ReviewProfile, type ReviewSettings } from '@/lib/studio/ai-review-model';
+import { reviewApi as api, useReviewDraft } from './shared';
+
+export function AIReviewSettings({profiles,onSaved}:{profiles:ReviewProfile[];onSaved:()=>void}) {
+  const settings=useSWR<ReviewSettings>(`${api}/settings`,request,{revalidateOnFocus:false});
+  const [profile,setProfile]=useState<ReviewProfile|null>(null),[connection,setConnection]=useState(false),[notice,setNotice]=useState('');
+  if (settings.error) return <p role="alert" className="studio-alert">{settings.error.message}<button className="studio-button" onClick={()=>void settings.mutate()}>Retry</button></p>;
+  if (!settings.data) return <p role="status">Loading review settings…</p>;
+  if (profile) return <ProfileForm key={`${profile.id}:${profile.revision}`} initial={profile} onCancel={()=>setProfile(null)} onSaved={()=>{setProfile(null);setNotice('Review checklist saved. Existing reviews keep their original checklist version.');onSaved();}}/>;
+  if (connection) return <ConnectionForm initial={settings.data} onCancel={()=>setConnection(false)} onSaved={value=>{void settings.mutate(value,false);setConnection(false);setNotice('AI connection settings saved.');onSaved();}}/>;
+  return <>{notice && <p className="ai-notice" role="status">{notice}</p>}<section className="studio-card ai-panel"><h2>AI connection</h2><p>{settings.data.ready ? 'Enabled for staff uploads.' : 'AI Review needs an enabled connection before staff can submit documents.'}</p><dl className="ai-facts"><div><dt>Provider</dt><dd>{reviewProviderLabels[settings.data.provider]}</dd></div><div><dt>Model</dt><dd>{settings.data.model}</dd></div><div><dt>API key</dt><dd>{settings.data.key_configured ? `Saved ${settings.data.key_source==='environment'?'on the server':'securely'}` : 'Not configured'}</dd></div><div><dt>Review allowance</dt><dd>{settings.data.daily_limit} attempts per 24 hours</dd></div></dl><button className="studio-button" onClick={()=>setConnection(true)}>Configure AI connection</button></section>
+    <section className="studio-card ai-panel"><div className="ai-heading"><div><h2>Review checklists</h2><p>Set the checks and approved wording for each document type.</p></div><button className="studio-button" onClick={()=>setProfile({id:crypto.randomUUID(),revision:0,name:'',kind:'other',active:true,checks:[...reviewChecks],instructions:'',reference_text:'',required_sections:''})}><Plus size={16}/>Add checklist</button></div><div className="ai-profile-list">{profiles.map(p=><button className="ai-profile" key={p.id} onClick={()=>setProfile(p)}><strong>{p.name}</strong><span>{p.kind} · Version {p.revision} · {p.active?'Active':'Inactive'}</span><small>{p.checks.length} checks · {p.reference_text?'Approved reference supplied':'No reference wording yet'}</small></button>)}</div></section></>;
+}
+function ConnectionForm({initial,onSaved,onCancel}:{initial:ReviewSettings;onSaved:(s:ReviewSettings)=>void;onCancel:()=>void}) {
+  const [value,setValue]=useState({...initial,key:'',clear_key:false}),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const credential=initial.credentials[value.provider],label=reviewProviderLabels[value.provider];
+  useReviewDraft(JSON.stringify(value)!==JSON.stringify({...initial,key:'',clear_key:false}) || busy);
+  async function save(e:FormEvent) { e.preventDefault();setBusy(true);setError('');try { const result=await request<ReviewSettings>(`${api}/settings`,{method:'PUT',body:JSON.stringify(value)});setValue(v=>({...v,key:''}));onSaved(result); } catch(e) {setError((e as Error).message);}finally{setBusy(false);} }
+  function changeProvider(provider:ReviewProvider) {
+    setValue(v=>({...v,provider,model:provider===initial.provider?initial.model:reviewDefaultModels[provider],key:'',clear_key:false}));
+    setShow(false);setError('');
+  }
+  return <form className="studio-card ai-panel" onSubmit={save}>
+    <h2>Configure AI connection</h2>
+    <p>The API key stays on the server and is encrypted when stored. Uploaded content is sent to {reviewDestination(value.provider)} for review. Use a company account with an appropriate billing limit.</p>
+    {error&&<p className="studio-alert" role="alert">{error}</p>}
+    <fieldset className="ai-fields" disabled={busy}><div className="ai-grid">
+      <label>AI provider<select aria-label="AI provider" value={value.provider} onChange={e=>changeProvider(e.target.value as ReviewProvider)}>{reviewProviders.map(p=><option value={p} key={p}>{reviewProviderLabels[p]}</option>)}</select><small>Each provider has its own saved key.</small></label>
+      <label>Model<input required aria-label="Model" value={value.model} maxLength={160} onChange={e=>setValue({...value,model:e.target.value})}/><small>Must support native PDF input and structured output. Default: {reviewDefaultModels[value.provider]}.</small></label>
+      <label>Maximum attempts per 24 hours<input type="number" required min={1} max={500} value={value.daily_limit} onChange={e=>setValue({...value,daily_limit:Number(e.target.value)})}/><small>Shared across all staff. Waiting reviews resume when allowance becomes available.</small></label>
+      {credential.key_source==='environment'?<p>{label} uses the API key configured on the server.</p>:<label className="ai-wide">{credential.key_configured?`Replace ${label} API key (optional)`:`${label} API key`}<div className="ai-password"><input aria-label={`${label} API key`} type={show?'text':'password'} value={value.key} autoComplete="new-password" spellCheck={false} maxLength={512} onChange={e=>setValue({...value,key:e.target.value,clear_key:false})}/><button className="studio-button" type="button" aria-label={show?'Hide API key':'Show API key'} onClick={()=>setShow(!show)}>{show?<EyeOff size={17}/>:<Eye size={17}/>}</button></div><small>{credential.key_configured?'Leave blank to keep this provider’s saved key.':`Add your ${label} API key to enable reviews.`}</small></label>}
+    </div>
+    {value.provider!==initial.provider&&<p className="ai-notice">Waiting reviews will need confirmation before being retried with the new provider. Reviews already running continue with their original provider.</p>}
+    <label className="ai-check"><input type="checkbox" checked={value.enabled} onChange={e=>setValue({...value,enabled:e.target.checked})}/>Enable AI reviews</label>
+    {credential.key_configured&&credential.key_source==='settings'&&<label className="ai-check"><input type="checkbox" checked={value.clear_key} onChange={e=>setValue({...value,clear_key:e.target.checked,enabled:e.target.checked?false:value.enabled,key:''})}/>Remove the saved {label} API key and disable new reviews</label>}
+    </fieldset>
+    <div className="ai-actions"><button className="studio-button primary" disabled={busy}>{busy?'Saving…':'Save connection'}</button><button className="studio-button" type="button" disabled={busy} onClick={onCancel}>Discard changes</button></div>
+  </form>;
+}
+function ProfileForm({initial,onSaved,onCancel}:{initial:ReviewProfile;onSaved:()=>void;onCancel:()=>void}) {
+  const [value,setValue]=useState(initial),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  useReviewDraft(JSON.stringify(value)!==JSON.stringify(initial)||busy);
+  function field(key:keyof ReviewProfile,text:string) {setValue(v=>({...v,[key]:text}));}
+  async function save(e:FormEvent) {e.preventDefault();setBusy(true);setError('');try{await request(`${api}/profiles/${value.id}`,{method:'PUT',body:JSON.stringify(value)});onSaved();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+  return <form className="studio-card ai-panel" onSubmit={save}><h2>{initial.revision?'Edit checklist':'New checklist'}</h2>{error&&<p className="studio-alert" role="alert">{error}</p>}<fieldset className="ai-fields" disabled={busy}><div className="ai-grid"><label>Checklist name<input required minLength={2} maxLength={100} value={value.name} onChange={e=>field('name',e.target.value)}/></label><label>Document type<select aria-label="Document type" value={value.kind} onChange={e=>field('kind',e.target.value)}><option value="agreement">Agreement</option><option value="proposal">Proposal</option><option value="other">Other</option></select></label></div><label className="ai-check"><input type="checkbox" checked={value.active} onChange={e=>setValue({...value,active:e.target.checked})}/>Available for new reviews</label><fieldset className="ai-checks"><legend>Checks to perform</legend>{reviewChecks.map(c=><label className="ai-check" key={c}><input type="checkbox" checked={value.checks.includes(c)} onChange={e=>setValue({...value,checks:e.target.checked?[...value.checks,c]:value.checks.filter(v=>v!==c)})}/>{checkLabels[c]}</label>)}</fieldset><label>Review instructions<textarea rows={4} maxLength={8000} value={value.instructions} onChange={e=>field('instructions',e.target.value)} placeholder="For example: Use Indian English. Check that the company name is consistent throughout."/></label><label>Required sections<textarea rows={4} maxLength={5000} value={value.required_sections} onChange={e=>field('required_sections',e.target.value)} placeholder="List the headings or clauses this type of document must contain."/><small>Only requirements you provide are treated as mandatory.</small></label><label>Approved wording and reference facts<textarea rows={8} maxLength={30000} value={value.reference_text} onChange={e=>field('reference_text',e.target.value)} placeholder="Paste approved template wording, official company details, or other facts to compare against."/><small>Label template placeholders clearly. Uploaders can supply document-specific facts such as the agreed amount and customer name.</small></label></fieldset><div className="ai-actions"><button className="studio-button primary" disabled={busy}>{busy?'Saving…':'Save checklist'}</button><button className="studio-button" type="button" onClick={onCancel} disabled={busy}>Discard changes</button></div></form>;
+}

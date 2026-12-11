@@ -1,5 +1,7 @@
 "use client";
 
+import { HeroPoster } from "./HeroPoster";
+import type { HeroPromotion } from "@/lib/studio/promotions";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -16,15 +18,8 @@ import {
 } from "lucide-react";
 import { HeroParticles } from "@/components/ui/HeroParticles";
 import { cn } from "@/lib/utils";
-import { cities, locations } from "@/lib/data/locations";
-
-// Pre-computed once at module load - same numbers the MobileCitySelector
-// renders under the hero. Saves a recompute on every paint.
-const citiesSelector = cities.map((c) => ({
-  slug: c.slug,
-  name: c.name,
-  centres: locations.filter((l) => l.city === c.slug).length,
-}));
+import { useLocationDirectory } from "@/components/providers/LocationDirectory";
+import styles from "./HeroSection.module.css";
 
 interface Slide {
   src: string;
@@ -72,7 +67,19 @@ const SLIDES: Slide[] = [
 const SLIDE_MS = 7000;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function HeroSection() {
+export function HeroSection({initialPromotion=null}:{initialPromotion?:HeroPromotion|null}) {
+  const { cities, locations } = useLocationDirectory();
+  const [expiredWindow,setExpiredWindow]=useState("");
+  const windowKey=initialPromotion?`${initialPromotion.id}:${initialPromotion.data.endsAt}`:"";
+  const promotion=windowKey!==expiredWindow?initialPromotion:null;
+  useEffect(()=>{
+    if(!initialPromotion)return;
+    const expiresAt=Date.parse(initialPromotion.data.endsAt);
+    if(!Number.isFinite(expiresAt))return;
+    let timer:ReturnType<typeof setTimeout>;
+    const expire=()=>{const remaining=expiresAt-Date.now();if(remaining<=0){setExpiredWindow(`${initialPromotion.id}:${initialPromotion.data.endsAt}`);return;}timer=setTimeout(expire,Math.min(remaining,86400000));};
+    expire();return()=>clearTimeout(timer);
+  },[initialPromotion]);
   const [[active, direction], setActiveDir] = useState<[number, number]>([0, 1]);
   // Two independent pause sources so they don't clobber each other: the manual
   // play/pause button owns `userPaused`; hovering the hero owns `hovering`.
@@ -80,30 +87,74 @@ export function HeroSection() {
   // need multiple clicks - hover events kept flipping it.)
   const [userPaused, setUserPaused] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const [waitingSlide, setWaitingSlide] = useState<number | null>(null);
+  const [imageAttempts, setImageAttempts] = useState(() => SLIDES.map(() => 0));
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeRef = useRef(0);
+  const readySlides = useRef(new Set<number>());
+  const failedSlides = useRef(new Set<number>());
+  const pendingSlide = useRef<[number, number] | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+
+  const showSlide = useCallback((idx: number, dir: number) => {
+    pendingSlide.current = null;
+    activeRef.current = idx;
+    setWaitingSlide(null);
+    setActiveDir([idx, dir]);
+  }, []);
 
   const goTo = useCallback((idx: number, dir: number = 1) => {
     const normalized = ((idx % SLIDES.length) + SLIDES.length) % SLIDES.length;
-    setActiveDir([normalized, dir]);
-  }, []);
+    if (normalized === activeRef.current || readySlides.current.has(normalized)) {
+      showSlide(normalized, dir);
+      return;
+    }
+    // Keep the current scene visible until the requested background is decoded.
+    pendingSlide.current = [normalized, dir];
+    setWaitingSlide(normalized);
+    if (failedSlides.current.delete(normalized)) {
+      setImageAttempts(attempts => attempts.map((attempt, i) => i === normalized ? attempt + 1 : attempt));
+    }
+  }, [showSlide]);
+
+  function imageFailed(idx: number) {
+    if (!mounted.current) return;
+    readySlides.current.delete(idx);
+    failedSlides.current.add(idx);
+    if (pendingSlide.current?.[0] === idx) {
+      pendingSlide.current = null;
+      setWaitingSlide(null);
+    }
+  }
+
+  async function imageLoaded(idx: number, image: HTMLImageElement) {
+    try { await image.decode(); } catch { if (image.isConnected) imageFailed(idx); return; }
+    if (!mounted.current || !image.isConnected || !image.naturalWidth) return;
+    readySlides.current.add(idx);
+    failedSlides.current.delete(idx);
+    const pending = pendingSlide.current;
+    if (pending?.[0] === idx) showSlide(...pending);
+  }
 
   const next = useCallback(() => {
-    setActiveDir(([cur]) => [(cur + 1) % SLIDES.length, 1]);
-  }, []);
+    goTo((pendingSlide.current?.[0] ?? activeRef.current) + 1, 1);
+  }, [goTo]);
   const prev = useCallback(() => {
-    setActiveDir(([cur]) => [(cur - 1 + SLIDES.length) % SLIDES.length, -1]);
-  }, []);
+    goTo((pendingSlide.current?.[0] ?? activeRef.current) - 1, -1);
+  }, [goTo]);
 
   useEffect(() => {
-    if (userPaused || hovering) return;
+    if (userPaused || hovering || waitingSlide !== null) return;
     timerRef.current = setTimeout(next, SLIDE_MS);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [active, userPaused, hovering, next]);
+  }, [active, userPaused, hovering, waitingSlide, next]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!(e.target instanceof HTMLElement) || !e.target.closest("#hero") || e.target.closest("input,textarea,select,[contenteditable=true]")) return;
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
     };
@@ -113,17 +164,24 @@ export function HeroSection() {
 
   const slide = SLIDES[active];
   // Carousel is visually paused (progress bar frozen) when either source pauses.
-  const isPaused = userPaused || hovering;
+  const isPaused = userPaused || hovering || waitingSlide !== null;
+  const frame = promotion?.data.posterFrame ?? "auto";
+  const portrait = frame === "portrait" || (frame === "auto" && !!promotion?.artwork && promotion.artwork.width / promotion.artwork.height < .85);
+
 
   return (
     <>
     <section
       id="hero"
-      className="relative min-h-[100svh] flex flex-col overflow-hidden bg-[var(--color-charcoal)]"
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
+      className={cn("relative min-h-[100svh] flex flex-col overflow-hidden bg-[var(--color-charcoal)]", promotion && styles.posterHero)}
+      data-hero-layout={promotion ? "poster" : undefined}
+      data-hero-orientation={promotion ? portrait ? "portrait" : "wide" : undefined}
+      onPointerEnter={event => { if (event.pointerType === "mouse") setHovering(true); }}
+      onPointerLeave={() => setHovering(false)}
       aria-roledescription="carousel"
+      aria-busy={waitingSlide !== null}
     >
+      {waitingSlide !== null && <span className="sr-only" role="status">Loading the next workspace image…</span>}
       {/* Slide images - pre-mounted siblings, opacity-only crossfade */}
       {SLIDES.map((s, i) => (
         <motion.div
@@ -136,11 +194,14 @@ export function HeroSection() {
           style={{ willChange: "opacity" }}
         >
           <Image
+            key={imageAttempts[i]}
             src={s.src}
             alt={s.alt}
             fill
-            priority={i === 0}
-            loading={i === 0 ? "eager" : "lazy"}
+            loading="eager"
+            fetchPriority={i === 0 ? "high" : "low"}
+            onLoad={event => void imageLoaded(i, event.currentTarget)}
+            onError={() => imageFailed(i)}
             sizes="100vw"
             quality={75}
             className="object-cover"
@@ -169,8 +230,33 @@ export function HeroSection() {
       />
 
       {/* Particle field */}
-      <HeroParticles />
+      {!promotion && <HeroParticles />}
 
+      {promotion ? <div className={`content-width w-full ${styles.posterViewport}`}>
+        <div className={styles.posterLayout} data-hero-container>
+          <div className={styles.copy}>
+            <p className={styles.eyebrow}>{slide.eyebrow}</p>
+            <h1>{slide.headline.lead} <span>{slide.headline.emphasis}</span>{slide.headline.tail ? <> {slide.headline.tail}</> : null}</h1>
+            <p className={styles.description}>{slide.subhead}</p>
+          </div>
+          <div className={styles.posterStage} data-hero-poster>
+            <HeroPoster data={promotion.data} presentation="hero" artwork={promotion.artwork} mobileArtwork={promotion.mobileArtwork} />
+          </div>
+          <div className={styles.actions}>
+            <Link href="/bookings" className={styles.book}>Book Now <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href="/locations" className={styles.explore}>Explore centres <ArrowRight size={16} aria-hidden="true" /></Link>
+          </div>
+        </div>
+        <div className={styles.carouselBar} aria-label="Workspace slideshow controls">
+          <span className={styles.slideCaption}>{slide.location}</span>
+          <div className={styles.carouselButtons}>
+            <button type="button" onClick={prev} aria-label="Previous slide"><ArrowLeft size={16} aria-hidden="true" /></button>
+            {SLIDES.map((item, index) => <button type="button" className={styles.slideDot} key={item.src} onClick={() => goTo(index, index > active ? 1 : -1)} aria-label={`Go to slide ${index + 1}`} aria-current={index === active ? "true" : undefined}><span /></button>)}
+            <button type="button" onClick={() => setUserPaused(paused => !paused)} aria-label={userPaused ? "Resume autoplay" : "Pause autoplay"}>{userPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}</button>
+            <button type="button" onClick={next} aria-label="Next slide"><ArrowRight size={16} aria-hidden="true" /></button>
+          </div>
+        </div>
+      </div> : <>
       {/* Nav clearance - keeps content from drifting under the fixed header on
           short viewports where flex centering would overflow upward. */}
       <div aria-hidden className="h-[132px] md:h-[148px] shrink-0 relative z-10 pointer-events-none" />
@@ -179,10 +265,10 @@ export function HeroSection() {
           back to top-aligned when content would overflow upward, so the
           eyebrow never gets pushed under the navbar. */}
       <div className="relative z-10 flex-1 min-h-0 flex w-full [align-items:safe_center]">
-        <div className="content-width w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 md:gap-10 lg:gap-16 items-center">
+        <div className="content-width w-full" data-hero-container>
+        <div className="grid grid-cols-1 gap-6 items-center lg:grid-cols-[1.35fr_1fr] md:gap-10 lg:gap-16">
           {/* Left - copy */}
-          <div className="text-left flex flex-col items-start max-w-[720px]">
+          <div className="text-left flex min-w-0 flex-col items-start max-w-[720px]">
             <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={`content-${active}`}
@@ -232,7 +318,7 @@ export function HeroSection() {
             <div className="mt-6 md:mt-7 lg:mt-8 flex flex-row items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
               <Link
                 href="/bookings"
-                className="group inline-flex items-center justify-center gap-2 h-11 md:h-12 px-5 md:px-7 bg-[var(--color-gold)] text-[var(--color-navy-deep)] text-[13px] md:text-[14px] font-semibold rounded-full transition-all active:scale-[0.98] hover:bg-[var(--color-gold-deep)] hover:text-white hover:scale-[1.02] shadow-[var(--shadow-cta)] flex-1 sm:flex-none"
+                className="group inline-flex items-center justify-center gap-2 h-11 md:h-12 px-5 md:px-7 bg-[var(--color-gold)] text-white text-[13px] md:text-[14px] font-semibold rounded-full transition-all active:scale-[0.98] hover:bg-[var(--color-gold-deep)] hover:text-white hover:scale-[1.02] shadow-[var(--shadow-cta)] flex-1 sm:flex-none"
               >
                 Book Now
                 <ArrowRight
@@ -267,7 +353,7 @@ export function HeroSection() {
               <div className="flex items-center gap-2 mb-3">
                 <MapPin className="w-3.5 h-3.5 text-white/70" strokeWidth={1.75} />
                 <span className="text-[10px] uppercase tracking-[0.18em] text-white/75 font-medium">
-                  Across Tamil Nadu
+                  Our growing network
                 </span>
               </div>
               <div className="flex items-end justify-between">
@@ -455,6 +541,7 @@ export function HeroSection() {
           />
         ))}
       </div>
+      </>}
     </section>
     <MobileCitySelector />
     </>
@@ -468,6 +555,8 @@ export function HeroSection() {
  * desktop hero already has the "Explore centres" CTA on the right cluster.
  */
 function MobileCitySelector() {
+  const { cities } = useLocationDirectory();
+  const citiesSelector = cities.map(c => ({ ...c, centres: c.centreCount }));
   return (
     <section
       aria-label="Pick your city"

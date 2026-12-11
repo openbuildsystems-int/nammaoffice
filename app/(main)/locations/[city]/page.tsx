@@ -5,46 +5,36 @@ import { notFound } from "next/navigation";
 import { ArrowRight, MapPin } from "lucide-react";
 import { HeroBanner } from "@/components/sections/HeroBanner";
 import { GoogleMap } from "@/components/ui/GoogleMap";
-import { cities, getCity, getLocationsByCity } from "@/lib/data/locations";
+import { getCity, getLocationsByCity } from "@/lib/studio/locations";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema } from "@/lib/schemas";
+import { breadcrumbSchema, locationListSchema } from "@/lib/schemas";
+import { pageMetadata } from "@/lib/seo";
 import type { CitySlug } from "@/lib/types";
 
 type Props = {
   params: Promise<{ city: string }>;
 };
 
-export async function generateStaticParams() {
-  return cities.map((city) => ({ city: city.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city: citySlug } = await params;
-  const city = getCity(citySlug as CitySlug);
-  if (!city) return {};
+  const city = await getCity(citySlug as CitySlug);
+  if (!city) notFound();
   const canonical = `/locations/${city.slug}`;
-  return {
-    title: { absolute: city.seoTitle },
-    description: city.seoDescription,
-    alternates: { canonical },
-    openGraph: {
-      title: city.seoTitle,
-      description: city.seoDescription,
-      url: canonical,
-      images: city.image ? [city.image] : undefined,
-    },
-  };
+  return pageMetadata({ title: `Coworking Space in ${city.name} | NammaOffice`, absoluteTitle: true, description: `Explore ${city.centreCount} NammaOffice ${city.centreCount === 1 ? "centre" : "centres"} in ${city.name}. Compare coworking workspaces, amenities and addresses, and contact a centre to arrange a visit.`, path: canonical, image: city.image ? { url: city.image, alt: `NammaOffice coworking spaces in ${city.name}` } : undefined });
 }
 
 export default async function CityPage({ params }: Props) {
   const { city: citySlug } = await params;
-  const city = getCity(citySlug as CitySlug);
+  const city = await getCity(citySlug as CitySlug);
   if (!city) notFound();
 
-  const cityLocations = getLocationsByCity(city.slug as CitySlug);
+  const cityLocations = await getLocationsByCity(city.slug as CitySlug);
 
   return (
     <>
+      <JsonLd data={locationListSchema(cityLocations, `/locations/${city.slug}`)} />
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", href: "/" },
@@ -52,7 +42,7 @@ export default async function CityPage({ params }: Props) {
           { name: city.name, href: `/locations/${city.slug}` },
         ])}
       />
-      <HeroBanner eyebrow={`${cityLocations.length} ${cityLocations.length === 1 ? "centre" : "centres"} in`} title={city.name} subtitle={city.tagline} />
+      <HeroBanner eyebrow={`${cityLocations.length} centres in`} title={city.name} subtitle={city.tagline} />
 
       <section className="content-width py-14 md:py-20">
         <div className="max-w-3xl">
@@ -69,21 +59,14 @@ export default async function CityPage({ params }: Props) {
               className="group flex flex-col rounded-2xl bg-white border border-[var(--color-border)] overflow-hidden hover:shadow-[var(--shadow-brand-hover)] hover:border-[var(--color-gold-300)] transition-all"
             >
               <div className="relative aspect-[5/3] bg-[var(--color-surface-alt)]">
-                {loc.images[0] ? (
+                {loc.images[0] && (
                   <Image
                     src={loc.images[0]}
+                    unoptimized={loc.images[0].startsWith("/media/")}
                     alt={loc.name}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <Image
-                    src="/images/logo.png"
-                    alt="NammaOffice"
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-contain p-10"
                   />
                 )}
               </div>

@@ -1,14 +1,14 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Briefcase, Building2, CalendarCheck, LifeBuoy, UserPlus, type LucideIcon } from "lucide-react";
 import { HeroBanner } from "@/components/sections/HeroBanner";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/forms" },
+export const metadata: Metadata = pageMetadata({
   title: "Forms",
-  description:
-    "All NammaOffice forms in one place - Company Registration, User Registration, Vendor Onboarding, and Bookings.",
-};
+  description: "All NammaOffice forms in one place - Company Registration, User Registration, Vendor Onboarding, and Bookings.",
+  path: "/forms",
+});
 
 interface FormCard {
   href: string;

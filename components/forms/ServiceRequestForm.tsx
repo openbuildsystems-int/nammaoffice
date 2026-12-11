@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { PublicFormError, usePublicFormSubmission } from "./usePublicFormSubmission";
 import { CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -55,8 +56,7 @@ const initialState: FormState = {
 export function ServiceRequestForm() {
   const [form, setForm] = useState<FormState>(initialState);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const { formRef, pending, status, serverError, submit, clearServerError } = usePublicFormSubmission();
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -93,47 +93,34 @@ export function ServiceRequestForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (pending.current) return;
     if (form.honeypot) return; // Bot - silently drop.
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
-      scrollToFirstError();
+      scrollToFirstError(e.currentTarget);
       return;
     }
     setErrors({});
-    setServerError(null);
-    setStatus("loading");
+    clearServerError();
 
-    try {
-      const fd = new FormData();
-      fd.append("companyName", form.companyName);
-      fd.append("personName", form.personName);
-      fd.append("phone", form.phone);
-      fd.append("email", form.email);
-      fd.append("ccEmail1", form.ccEmail1);
-      fd.append("ccEmail2", form.ccEmail2);
-      fd.append("ticketTitle", form.ticketTitle);
-      fd.append("branch", form.branch);
-      fd.append("area", form.area);
-      fd.append("areaOther", form.areaOther);
-      fd.append("floor", form.floor);
-      fd.append("floorOther", form.floorOther);
-      fd.append("description", form.description);
-      if (form.attachment) fd.append("attachment", form.attachment);
+    const fd = new FormData();
+    fd.append("companyName", form.companyName.trim());
+    fd.append("personName", form.personName.trim());
+    fd.append("phone", form.phone.trim());
+    fd.append("email", form.email.trim());
+    fd.append("ccEmail1", form.ccEmail1.trim());
+    fd.append("ccEmail2", form.ccEmail2.trim());
+    fd.append("ticketTitle", form.ticketTitle.trim());
+    fd.append("branch", form.branch.trim());
+    fd.append("area", form.area.trim());
+    fd.append("areaOther", form.areaOther.trim());
+    fd.append("floor", form.floor.trim());
+    fd.append("floorOther", form.floorOther.trim());
+    fd.append("description", form.description.trim());
+    if (form.attachment) fd.append("attachment", form.attachment);
 
-      const res = await fetch("/api/service-request", { method: "POST", body: fd });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setServerError(
-          data?.error ?? "Something went wrong. Please try again, or call +91 9092109213."
-        );
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-    } catch {
-      setStatus("error");
-    }
+    await submit(() => fetch("/api/service-request", { method: "POST", body: fd }));
   }
 
   if (status === "success") {
@@ -153,7 +140,8 @@ export function ServiceRequestForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-8">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={status === "loading"} className="space-y-8">
+      <fieldset disabled={status === "loading"} className="min-w-0 border-0 p-0 space-y-8">
       {/* Honeypot - hidden from real users, visible to bots */}
       <input
         type="text"
@@ -317,11 +305,11 @@ export function ServiceRequestForm() {
           label="Attachments (Optional)"
           name="attachment"
           accept=".jpg,.jpeg,.png,.pdf"
-          maxSizeMB={15}
+          maxSizeMB={5}
           value={form.attachment}
           onChange={(file) => update("attachment", file)}
           error={errors.attachment}
-          helperText="A photo or PDF makes triage faster. JPG, PNG, or PDF up to 15 MB."
+          helperText="A photo or PDF makes triage faster. JPG, PNG, or PDF up to 5 MB."
         />
       </FormSection>
 
@@ -335,11 +323,8 @@ export function ServiceRequestForm() {
         {status === "loading" ? "Submitting…" : "Raise service request"}
       </Button>
 
-      {status === "error" && (
-        <p className="text-sm text-red-500 font-sans text-center">
-          {serverError ?? "Something went wrong. Please try again, or call +91 9092109213."}
-        </p>
-      )}
+      </fieldset>
+      <PublicFormError message={serverError} />
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import { readPublicForm, formError } from "@/lib/forms/server";
 import { NextResponse } from "next/server";
 import {
   submitToZohoFormJson,
@@ -30,7 +31,7 @@ function todayIST(): string {
 
 export async function POST(request: Request) {
   try {
-    const fd = await request.formData();
+    const fd = await readPublicForm(request);
 
     // Honeypot check.
     if (fd.get("honeypot")) return NextResponse.json({ success: true });
@@ -151,6 +152,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Service-request API error:", err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return formError(err);
   }
 }

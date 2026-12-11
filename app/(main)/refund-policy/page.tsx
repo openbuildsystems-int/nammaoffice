@@ -1,12 +1,12 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { HeroBanner } from "@/components/sections/HeroBanner";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Refund Policy",
-  alternates: { canonical: "/refund-policy" },
-  description:
-    "NammaOffice Refund Policy - eligibility, process, and timelines for membership and service refunds.",
-};
+  description: "NammaOffice Refund Policy - eligibility, process, and timelines for membership and service refunds.",
+  path: "/refund-policy",
+});
 
 const sections = [
   {

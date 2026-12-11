@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   ArrowRight,
   Building2,
@@ -16,9 +17,9 @@ import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { GoogleMap } from "@/components/ui/GoogleMap";
 import { LocationHeroStrip, LocationInsideGallery } from "@/components/sections/LocationGallery";
 import { Reveal } from "@/components/ui/Reveal";
-import { locations, getCity, getLocation } from "@/lib/data/locations";
-import { getAmenities } from "@/lib/data/amenities";
+import { getCity, getLocation } from "@/lib/studio/locations";
 import { getBookingRooms } from "@/lib/data/zoho-venues";
+import { resolveLocationAmenities } from "@/lib/location-amenities";
 import { googleMapsUrl, whatsappUrl, formatPhone } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { localBusinessSchema, breadcrumbSchema } from "@/lib/schemas";
@@ -37,44 +38,28 @@ type Props = {
   params: Promise<{ city: string; location: string }>;
 };
 
-export async function generateStaticParams() {
-  return locations.map((loc) => ({
-    city: loc.city,
-    location: loc.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city: citySlug, location: locationSlug } = await params;
-  const location = getLocation(locationSlug, citySlug);
-  if (!location) return {};
+  const location = await getLocation(locationSlug, citySlug);
+  if (!location) notFound();
   const canonical = `/locations/${location.city}/${location.slug}`;
-  return {
-    // `absolute` bypasses the "%s | NammaOffice" template - seoTitle already
-    // carries the brand, so this avoids a doubled "… | NammaOffice | NammaOffice".
-    title: { absolute: location.seoTitle },
-    description: location.seoDescription,
-    alternates: { canonical },
-    openGraph: {
-      title: location.seoTitle,
-      description: location.seoDescription,
-      url: canonical,
-      images: location.images[0] ? [location.images[0]] : undefined,
-    },
-  };
+  return pageMetadata({ title: location.seoTitle, absoluteTitle: true, description: location.seoDescription, path: canonical, image: location.images[0] ? { url: location.images[0], alt: `NammaOffice ${location.name}, ${location.cityName || location.city}` } : undefined });
 }
 
 export default async function LocationPage({ params }: Props) {
   const { city: citySlug, location: locationSlug } = await params;
 
-  const city = getCity(citySlug as CitySlug);
-  const location = getLocation(locationSlug, citySlug);
+  const city = await getCity(citySlug as CitySlug);
+  const location = await getLocation(locationSlug, citySlug);
 
-  if (!city || !location || location.city !== citySlug) notFound();
+  if (location && (location.city !== citySlug || location.slug !== locationSlug)) permanentRedirect(`/locations/${location.city}/${location.slug}`);
+  if (!city || !location) notFound();
 
-  const amenityList = getAmenities(location.amenities);
-  const hasBookingRooms = getBookingRooms(`${location.city}/${location.slug}`).length > 0;
-  const directionsUrl = googleMapsUrl(location.address);
+  const bookingAvailable = getBookingRooms(`${location.city}/${location.slug}`).length > 0;
+  const amenityList = resolveLocationAmenities(location);
+  const directionsUrl = googleMapsUrl(location.mapQuery || location.address);
   const waUrl = whatsappUrl(
     formatPhone(location.phone),
     `Hi, I'm interested in booking a workspace at NammaOffice ${location.name}, ${city.name}.`
@@ -157,7 +142,7 @@ export default async function LocationPage({ params }: Props) {
             )}
 
             {/* Amenities */}
-            {amenityList.length > 0 && <Reveal>
+            <Reveal>
               <h2 className="font-display text-2xl text-[var(--color-navy)] mb-5">
                 Amenities at this centre
               </h2>
@@ -183,7 +168,7 @@ export default async function LocationPage({ params }: Props) {
                   </div>
                 ))}
               </div>
-            </Reveal>}
+            </Reveal>
 
             {/* Operating hours + Nearby */}
             <Reveal>
@@ -191,10 +176,10 @@ export default async function LocationPage({ params }: Props) {
                 <div>
                   <h2 className="font-display text-xl text-[var(--color-navy)] mb-3 inline-flex items-center gap-2">
                     <Clock className="w-5 h-5 text-[var(--color-gold-deep)]" strokeWidth={1.75} />
-                    {location.operatingHours ? "Operating hours" : "Plan your visit"}
+                    Operating hours
                   </h2>
                   <p className="text-[14.5px] text-[var(--color-ink-secondary)]">
-                    {location.operatingHours ?? "Please contact our team to confirm visiting hours and workspace availability."}
+                    {location.operatingHours}
                   </p>
                 </div>
 
@@ -280,13 +265,11 @@ export default async function LocationPage({ params }: Props) {
 
                 <div className="flex flex-col gap-2 pt-2">
                   <Link
-                    href={hasBookingRooms ? "/bookings" : `tel:${formatPhone(location.phone)}`}
-                    className="inline-flex items-center justify-center gap-1.5 h-11 px-5 text-[14px] font-semibold rounded-full bg-[var(--color-gold)] text-[var(--color-navy-deep)] hover:bg-[var(--color-gold-deep)] hover:text-white transition-colors shadow-[var(--shadow-cta)]"
+                    href={bookingAvailable ? "/bookings" : waUrl}
+                    className="inline-flex items-center justify-center gap-1.5 h-11 px-5 text-[14px] font-semibold rounded-full bg-[var(--color-gold)] text-white hover:bg-[var(--color-gold-deep)] hover:text-white transition-colors shadow-[var(--shadow-cta)]"
                   >
-                    {hasBookingRooms
-                      ? <CalendarCheck className="w-4 h-4" strokeWidth={2} />
-                      : <Phone className="w-4 h-4" strokeWidth={2} />}
-                    {hasBookingRooms ? "Book this centre" : "Call to enquire"}
+                    <CalendarCheck className="w-4 h-4" strokeWidth={2} />
+                    {bookingAvailable ? "Book this centre" : "Enquire about this centre"}
                   </Link>
 
                   {gatePassUrl && (

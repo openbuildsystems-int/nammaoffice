@@ -1,11 +1,10 @@
-import { cityNames } from "@/lib/data/locations";
 import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NammaOffice - Premium Coworking Spaces",
     short_name: "NammaOffice",
-    description: `Premium coworking spaces in ${cityNames}`,
+    description: "Premium coworking spaces for growing teams across our network of centres",
     start_url: "/",
     display: "standalone",
     background_color: "#FEF6E6",

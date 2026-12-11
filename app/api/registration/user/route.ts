@@ -1,3 +1,4 @@
+import { readPublicForm, formError } from "@/lib/forms/server";
 import { NextResponse } from "next/server";
 import { format, parseISO } from "date-fns";
 import {
@@ -19,11 +20,13 @@ const GENDER_TO_ZOHO: Record<string, string> = {
 
 export async function POST(request: Request) {
   try {
-    const fd = await request.formData();
+    const fd = await readPublicForm(request);
     const data = Object.fromEntries(
       Array.from(fd.entries()).filter(([, v]) => typeof v === "string"),
     ) as Record<string, string>;
 
+    if (!data.name?.trim() || !data.phone?.trim()) return NextResponse.json({error:"Name and phone are required"},{status:400});
+    if (data.dob && new Date(data.dob) > new Date()) return NextResponse.json({error:"Date of birth must not be in the future"},{status:400});
     if (!data.dob) {
       return NextResponse.json({ error: "Date of birth is required" }, { status: 400 });
     }
@@ -102,6 +105,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("User registration error:", err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return formError(err);
   }
 }

@@ -1,0 +1,80 @@
+.posterHero { height: 100svh; min-height: 0; color: #fff; }
+.posterViewport {
+  position: relative; z-index: 10; display: grid;
+  grid-template-rows: minmax(0, 1fr) auto; gap: 16px;
+  height: 100%; min-height: 0;
+  /* Horizontal bounds come from the same content-width utility as the nav. */
+  padding-top: 140px; padding-bottom: 18px;
+}
+.posterLayout {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: clamp(24px, 4vw, 64px); min-height: 0;
+}
+.copy { grid-column: 1; grid-row: 2; min-width: 0; }
+.eyebrow { margin: 0 0 18px; color: rgb(255 255 255 / .85); font-size: 13px; font-weight: 600; }
+.copy h1 {
+  margin: 0; color: #fff; font-family: var(--font-serif);
+  font-size: clamp(34px, 4vw, 56px); line-height: 1.06;
+  letter-spacing: -.04em; font-weight: 700; text-wrap: balance;
+  text-shadow: 0 2px 16px rgb(0 0 0 / .25);
+}
+.copy h1 > span { color: var(--color-gold-300); }
+.description { max-width: 42ch; margin: 20px 0 0; color: rgb(255 255 255 / .85); font-size: 16px; line-height: 1.6; }
+.posterStage { grid-column: 2; grid-row: 1 / -1; min-height: 0; min-width: 0; }
+.actions { grid-column: 1; grid-row: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 26px; }
+.book, .explore {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 46px; padding: 0 20px; color: #fff; font-size: 13px;
+  font-weight: 600; text-decoration: none; border-radius: 6px;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+.book { background: var(--color-gold); }
+.book:hover { background: var(--color-gold-deep); color: #fff; }
+.explore { border: 1px solid rgb(255 255 255 / .4); }
+.explore:hover { background: rgb(255 255 255 / .12); color: #fff; }
+.book:active, .explore:active { transform: translateY(1px); }
+.book:focus-visible, .explore:focus-visible, .carouselButtons button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.carouselBar { display: flex; align-items: center; justify-content: center; gap: 24px; min-height: 36px; }
+.slideCaption { color: rgb(255 255 255 / .8); font-size: 12px; }
+.carouselButtons { display: flex; align-items: center; gap: 4px; }
+.carouselButtons button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; color: #fff; border-radius: 50%; background: rgb(255 255 255 / .08); cursor: pointer; }
+.carouselButtons button:hover { background: rgb(255 255 255 / .2); }
+.carouselButtons .slideDot { width: 24px; background: none; }
+.slideDot > span { width: 6px; height: 6px; border-radius: 50%; background: rgb(255 255 255 / .4); }
+.slideDot[aria-current="true"] > span { width: 18px; border-radius: 4px; background: #fff; }
+
+@media (max-width: 1023px) {
+  .posterViewport { padding-top: 126px; padding-bottom: 12px; gap: 10px; }
+  .posterLayout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+  .copy { grid-column: 1; grid-row: 1; text-align: center; }
+  .copy h1 { font-size: clamp(22px, 3.6vw, 32px); line-height: 1.12; max-width: 25ch; margin-inline: auto; }
+  .eyebrow, .description { display: none; }
+  .posterStage { grid-column: 1; grid-row: 2; }
+  .actions { grid-column: 1; grid-row: 3; justify-content: center; margin-top: 0; gap: 10px; }
+  .book, .explore { min-height: 42px; padding-inline: 16px; font-size: 12px; }
+  .slideCaption { display: none; }
+}
+@media (max-width: 639px) {
+  .posterViewport { padding-bottom: max(10px, env(safe-area-inset-bottom)); gap: 6px; }
+  .posterLayout { gap: 9px; }
+  .copy h1 { font-size: 22px; }
+  .actions { padding-right: 64px; gap: 8px; flex-wrap: nowrap; }
+  .book, .explore { padding-inline: 12px; white-space: nowrap; }
+  .actions svg { display: none; }
+  .carouselBar { padding-right: 64px; }
+}
+/* A short landscape screen has room beside the artwork, not above it. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .posterViewport { padding-top: 122px; padding-bottom: 8px; gap: 6px; }
+  .posterLayout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 24px; row-gap: 8px; }
+  .copy { grid-column: 1; grid-row: 2; text-align: left; }
+  .copy h1 { font-size: clamp(20px, 3vw, 28px); margin: 0; }
+  .eyebrow, .description { display: none; }
+  .posterStage { grid-column: 2; grid-row: 1 / -1; padding-right: 72px; }
+  .actions { grid-column: 1; grid-row: 3; justify-content: flex-start; margin-top: 4px; gap: 8px; }
+  .book, .explore { min-height: 36px; padding-inline: 12px; font-size: 11px; gap: 6px; }
+  .carouselBar { padding-right: 64px; }
+  .slideCaption { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .book, .explore { transition: none; } }

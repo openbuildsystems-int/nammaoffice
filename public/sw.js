@@ -16,18 +16,18 @@ self.addEventListener("activate", (event) => {
       try {
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
-      } catch (e) {
+      } catch {
         /* ignore */
       }
       try {
         await self.registration.unregister();
-      } catch (e) {
+      } catch {
         /* ignore */
       }
       try {
         const clients = await self.clients.matchAll({ type: "window" });
         clients.forEach((client) => client.navigate(client.url));
-      } catch (e) {
+      } catch {
         /* ignore */
       }
     })(),

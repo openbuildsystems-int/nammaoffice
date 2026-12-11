@@ -36,8 +36,6 @@ export function LocationHeroStrip(props: BaseProps) {
   const close = useCallback(() => setOpenAt(null), []);
   const slides = buildSlides({ images, locationName, cityName });
 
-  if (images.length === 0) return null;
-
   return (
     <>
       <section className="content-width pb-10">
@@ -58,6 +56,7 @@ export function LocationHeroStrip(props: BaseProps) {
             >
               <Image
                 src={src}
+                unoptimized={src.startsWith("/media/")}
                 alt={`${locationName}, ${cityName} - photo ${i + 1}`}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -125,6 +124,7 @@ export function LocationInsideGallery(props: BaseProps) {
             >
               <Image
                 src={src}
+                unoptimized={src.startsWith("/media/")}
                 alt={`${locationName}, ${cityName} - gallery ${idx + 1}`}
                 fill
                 sizes="(max-width: 640px) 50vw, 33vw"

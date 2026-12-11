@@ -4,12 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { cities, locations } from "@/lib/data/locations";
+import { useLocationDirectory } from "@/components/providers/LocationDirectory";
 import { fadeUp } from "@/lib/motion";
 
 /**
- * Centres bento grid (ported from Elevate). Centres from
- * lib/data/locations laid out in a 12-col asymmetric grid. Each card
+ * Published CMS centres laid out in a 12-col asymmetric grid. Each card
  * pairs an Elevate-pooled photograph with the centre's real name and
  * full address, and links to the centre's detail page.
  */
@@ -23,7 +22,7 @@ const bentoImages = [
   "/images/elevate/bento-facade.jpg",
 ];
 
-// Layout slots in 12-col grid order - sums per row to 12 where possible.
+// 10 layout slots in 12-col grid order - sums per row to 12 where possible.
 // Designed so the largest "anchor" card breaks the rhythm on row 1.
 const layoutSlots: { span: string; aspect: string }[] = [
   { span: "md:col-span-7", aspect: "aspect-[16/10]" }, // 0 - flagship
@@ -40,10 +39,6 @@ const layoutSlots: { span: string; aspect: string }[] = [
   { span: "md:col-span-6", aspect: "aspect-[16/9]" },  // 11
 ];
 
-const cityLabel: Record<string, string> = Object.fromEntries(
-  cities.map((city) => [city.slug, city.name]),
-);
-
 interface LocationsShowcaseProps {
   /** Hide the "View all centres" affordance - useful when the bento is
    * itself the /locations page and the link would loop back. */
@@ -56,6 +51,9 @@ export function LocationsShowcase({
   hideViewAll = false,
   eyebrow = "Centres",
 }: LocationsShowcaseProps = {}) {
+  const { cities, locations } = useLocationDirectory();
+  const cityLabel = Object.fromEntries(cities.map(city => [city.slug, city.name]));
+  const Heading = hideViewAll ? motion.h1 : motion.h2;
   const totalCities = new Set(locations.map((l) => l.city)).size;
   // Some centres share a name across cities (e.g. TIDEL NEO in both Salem and
   // Tirupur). Prefix those with the city so the cards are distinguishable.
@@ -71,15 +69,15 @@ export function LocationsShowcase({
             <motion.p {...fadeUp} className="eyebrow mb-6">
               {eyebrow}
             </motion.p>
-            <motion.h2
+            <Heading
               {...fadeUp}
               className="display text-[40px] md:text-[64px] max-w-[18ch]"
               style={{ color: "var(--ink)" }}
             >
-              {locations.length} centres.{" "}
-              {totalCities} cities.{" "}
+              {locations.length === 10 ? "Ten" : locations.length} centres.{" "}
+              {totalCities === 5 ? "Five" : totalCities} cities.{" "}
               <span className="display-italic">One ecosystem.</span>
-            </motion.h2>
+            </Heading>
           </div>
           {!hideViewAll && (
             <motion.div {...fadeUp}>
@@ -98,9 +96,7 @@ export function LocationsShowcase({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5">
           {locations.map((loc, i) => {
             const slot = layoutSlots[i] ?? layoutSlots[layoutSlots.length - 1];
-            const img = loc.images.length > 0
-              ? bentoImages[i % bentoImages.length]
-              : "/images/logo.png";
+            const img = loc.images.length > 0 ? bentoImages[i % bentoImages.length] : "/images/logo.png";
             const displayName =
               nameCounts[loc.name] > 1
                 ? `${cityLabel[loc.city] ?? loc.city} ${loc.name}`
@@ -128,20 +124,19 @@ export function LocationsShowcase({
                   <div className={`relative ${slot.aspect} overflow-hidden`}>
                     <Image
                       src={img}
-                      alt={loc.images.length > 0 ? `${loc.name}, ${cityLabel[loc.city] ?? loc.city}` : "NammaOffice"}
+                      unoptimized={img.startsWith("/media/")}
+                      alt={`${loc.name}, ${cityLabel[loc.city] ?? loc.city}`}
                       fill
                       sizes="(min-width: 768px) 50vw, 100vw"
-                      className={loc.images.length > 0
-                        ? "object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                        : "object-contain p-12 md:p-16 bg-[var(--color-surface-alt)]"}
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                     />
-                    {loc.images.length > 0 && <div
+                    <div
                       className="absolute inset-0"
                       style={{
                         background:
                           "linear-gradient(to top, rgba(14,14,14,0.55) 0%, rgba(14,14,14,0) 50%)",
                       }}
-                    />}
+                    />
                     <div
                       className="absolute top-4 left-4 eyebrow px-2.5 py-1 rounded-full border border-white/15"
                       style={{
@@ -163,7 +158,7 @@ export function LocationsShowcase({
                           {displayName}
                         </h3>
                         <p
-                          className="mt-2 text-[13px] leading-[1.55]"
+                          className="mt-2 text-[13px] leading-[1.55] line-clamp-2"
                           style={{ color: "var(--ink-muted)" }}
                         >
                           {loc.address}

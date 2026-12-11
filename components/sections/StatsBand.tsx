@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { cities, locations } from "@/lib/data/locations";
+import { useLocationDirectory } from "@/components/providers/LocationDirectory";
 
 /**
  * Mid-page dark accent strip - a single dark moment that breaks up the
@@ -12,6 +12,7 @@ import { cities, locations } from "@/lib/data/locations";
  * first, then the four stat tiles cascade in with a 60ms stagger.
  */
 export function StatsBand() {
+  const { cities, locations } = useLocationDirectory();
   return (
     <section id="stats" className="bg-[var(--color-charcoal)] relative overflow-hidden">
       {/* Subtle dot-grid pattern - kept ONLY here (the "Built across…"

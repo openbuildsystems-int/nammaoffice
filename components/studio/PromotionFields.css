@@ -1,0 +1,61 @@
+.poster-editor { max-width: 880px; margin: 0 auto; }
+.poster-editor-back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 22px; color: var(--studio-muted); font-size: 13px; }
+.poster-editor-back:hover { color: var(--studio-accent); }
+.poster-editor-heading { align-items: center; }
+.poster-editor-heading p { max-width: 50ch; }
+.poster-editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 20px; color: var(--studio-muted); font-size: 13px; }
+.poster-editor-footer p { margin: 0; }
+.poster-editor-remove { flex-shrink: 0; min-height: 40px; padding: 8px 0; border: 0; background: transparent; color: var(--studio-muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.poster-editor-remove:hover:not(:disabled) { color: var(--studio-accent); }
+.promotion-poster { min-width: 0; padding: 24px; border: 1px solid var(--studio-line); border-radius: 12px; background: var(--studio-surface); }
+.promotion-poster-heading { margin-bottom: 20px; }
+.promotion-poster-heading p { margin: 6px 0 0; color: var(--studio-muted); font-size: 13px; }
+.promotion-poster-preview { display: flex; align-items: center; justify-content: center; min-height: 180px; margin: 0; padding: 18px; border: 1px solid var(--studio-line); border-radius: 10px; background: var(--studio-canvas); overflow: hidden; }
+.promotion-poster-preview img { display: block; width: auto; height: auto; max-width: 100%; max-height: 380px; object-fit: contain; }
+.promotion-poster-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 250px; padding: 32px 20px; border: 1px dashed #c2cbc4; border-radius: 10px; background: var(--studio-canvas); text-align: center; }
+.promotion-poster-empty > svg { margin-bottom: 18px; color: var(--studio-accent); }
+.promotion-poster-empty h3 { font-size: 18px; letter-spacing: -.3px; }
+.promotion-poster-empty p { max-width: 35ch; margin: 8px 0 0; font-size: 13px; color: var(--studio-muted); }
+.promotion-poster-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.promotion-poster-actions .studio-button { white-space: normal; }
+.promotion-poster-file { display: none; }
+.promotion-poster-actions .promotion-library-button { border-color: transparent; background: transparent; color: var(--studio-muted); }
+.promotion-poster-actions .promotion-library-button:hover:not(:disabled) { border-color: transparent; background: var(--studio-soft); color: var(--studio-ink); }
+.promotion-poster-hint { margin: 10px 0 0; color: var(--studio-muted); font-size: 12px; line-height: 1.6; }
+.promotion-poster-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 18px; margin-top: 20px; padding: 16px; background: var(--studio-canvas); border-radius: 8px; }
+.promotion-poster-progress > div { min-width: 0; }
+.promotion-poster-progress strong { font-size: 13px; font-weight: 600; }
+.promotion-poster-progress p { margin: 4px 0 0; color: var(--studio-muted); font-size: 12px; }
+.promotion-poster-progress progress { grid-column: 1; display: block; width: 100%; height: 6px; appearance: none; border: 0; border-radius: 5px; overflow: hidden; accent-color: var(--studio-accent); background: var(--studio-line); }
+.promotion-poster-progress progress::-webkit-progress-bar { background: var(--studio-line); }
+.promotion-poster-progress progress::-webkit-progress-value { background: var(--studio-accent); border-radius: 5px; }
+.promotion-poster-progress progress::-moz-progress-bar { background: var(--studio-accent); border-radius: 5px; }
+.promotion-poster-progress progress:indeterminate { background: var(--studio-line); }
+.promotion-poster-progress > button { grid-column: 2; grid-row: 1 / span 2; }
+.promotion-upload-error { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; padding: 14px 16px; border: 1px solid #efc9bd; border-radius: 8px; background: #fcece7; color: #923e2c; font-size: 13px; }
+.promotion-upload-error p { overflow-wrap: anywhere; }
+.promotion-upload-error button { flex-shrink: 0; }
+.promotion-poster-notice { margin-top: 16px; color: var(--studio-muted); font-size: 13px; }
+.promotion-poster-details { margin-top: 26px; border-top: 1px solid var(--studio-line); }
+.promotion-poster-details summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 54px; color: var(--studio-ink); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+.promotion-poster-details summary::-webkit-details-marker { display: none; }
+.promotion-poster-details summary svg { flex-shrink: 0; }
+.promotion-poster-details[open] summary svg { transform: rotate(180deg); }
+.promotion-poster-details > div { padding: 4px 0 0; }
+.promotion-poster-details .studio-field:last-child { margin-bottom: 0; }
+.promotion-poster-details .studio-field textarea { min-height: 90px; }
+@media (max-width: 600px) {
+  .poster-editor-heading { align-items: flex-start; }
+  .poster-editor-remove { min-height: 44px; }
+  .promotion-poster { padding: 18px; }
+  .poster-editor-heading > .studio-button { width: 100%; }
+  .poster-editor-footer { align-items: flex-start; }
+  .promotion-poster-preview { min-height: 150px; padding: 10px; }
+  .promotion-poster-preview img { max-height: 380px; }
+  .promotion-poster-empty { min-height: 220px; }
+  .promotion-poster-actions { gap: 8px; }
+  .promotion-poster-actions .studio-button { flex: 1 1 100%; min-height: 44px; }
+  .promotion-poster-progress { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .promotion-poster-progress > button { grid-column: 1; grid-row: auto; justify-self: start; }
+  .promotion-upload-error { flex-wrap: wrap; }
+}

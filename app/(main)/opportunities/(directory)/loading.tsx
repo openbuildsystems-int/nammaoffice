@@ -1,0 +1,2 @@
+import styles from "@/components/opportunities/opportunities.module.css";
+export default function Loading() { return <div className={`${styles.page} ${styles.profilePage}`}><div className={styles.container} role="status"><p className={styles.eyebrow}>NammaOffice / Opportunities</p><h1>Finding good people…</h1><div className={styles.grid} aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <div className={styles.skeleton} key={i} />)}</div></div></div>; }

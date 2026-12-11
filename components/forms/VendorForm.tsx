@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { PublicFormError, usePublicFormSubmission } from "./usePublicFormSubmission";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
@@ -95,8 +96,7 @@ export function VendorForm() {
   const [panCard, setPanCard] = useState<File | null>(null);
   const [bankPassbook, setBankPassbook] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const { formRef, pending, status, serverError, submit, clearServerError } = usePublicFormSubmission();
 
   function clearError(key: string) {
     setErrors((e) => {
@@ -152,37 +152,23 @@ export function VendorForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setServerError(null);
+    if (pending.current) return;
+    clearServerError();
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
-      scrollToFirstError();
+      scrollToFirstError(e.currentTarget);
       return;
     }
     setErrors({});
-    setStatus("loading");
 
     const fd = new FormData();
-    Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
+    Object.entries(form).forEach(([k, v]) => fd.append(k, typeof v === "string" ? v.trim() : String(v)));
     if (gstDoc) fd.append("gstDoc", gstDoc);
     if (panCard) fd.append("panCard", panCard);
     if (bankPassbook) fd.append("bankPassbook", bankPassbook);
 
-    try {
-      const res = await fetch("/api/registration/vendor", { method: "POST", body: fd });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setServerError(
-          data?.error ??
-            "Something went wrong. Please try again, or email info@nammaoffice.com."
-        );
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-    } catch {
-      setStatus("error");
-    }
+    await submit(() => fetch("/api/registration/vendor", { method: "POST", body: fd }));
   }
 
   if (status === "success") {
@@ -198,7 +184,8 @@ export function VendorForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-8">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={status === "loading"} className="space-y-8">
+      <fieldset disabled={status === "loading"} className="min-w-0 border-0 p-0 space-y-8">
       {/* Section: Vendor identity */}
       <FormSection
         title="Vendor identity"
@@ -311,7 +298,7 @@ export function VendorForm() {
             label="GST Documents"
             name="gstDoc"
             accept=".pdf,.jpg,.jpeg,.png"
-            maxSizeMB={15}
+            maxSizeMB={5}
             value={gstDoc}
             onChange={(f) => {
               setGstDoc(f);
@@ -343,7 +330,7 @@ export function VendorForm() {
           label="PAN card"
           name="panCard"
           accept=".pdf,.jpg,.jpeg,.png"
-          maxSizeMB={15}
+          maxSizeMB={5}
           value={panCard}
           onChange={(f) => {
             setPanCard(f);
@@ -406,7 +393,7 @@ export function VendorForm() {
           label="Bank passbook"
           name="bankPassbook"
           accept=".pdf,.jpg,.jpeg,.png"
-          maxSizeMB={15}
+          maxSizeMB={5}
           required
           helperText="Used only for vendor payouts. Transmitted over TLS, stored encrypted, and accessed only by NammaOffice finance. See our privacy policy for retention details."
           value={bankPassbook}
@@ -456,12 +443,8 @@ export function VendorForm() {
         {status === "loading" ? "Submitting…" : "Register"}
       </Button>
 
-      {status === "error" && (
-        <p className="text-sm text-red-500 font-sans text-center">
-          {serverError ??
-            "Something went wrong. Please try again, or email info@nammaoffice.com."}
-        </p>
-      )}
+      </fieldset>
+      <PublicFormError message={serverError} />
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import { readPublicForm, formError } from "@/lib/forms/server";
 import { NextResponse } from "next/server";
 import { format, parseISO } from "date-fns";
 import {
@@ -5,7 +6,7 @@ import {
   uploadZohoFile,
   type ZohoJsonValue,
 } from "@/lib/zoho";
-import { phoneDigits } from "@/lib/forms/validators";
+import { phoneDigits, dateRangeError } from "@/lib/forms/validators";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -39,7 +40,7 @@ function toZohoDate(value: string): string {
 
 export async function POST(request: Request) {
   try {
-    const fd = await request.formData();
+    const fd = await readPublicForm(request);
     const data = Object.fromEntries(
       Array.from(fd.entries()).filter(([, v]) => typeof v === "string"),
     ) as Record<string, string>;
@@ -52,6 +53,8 @@ export async function POST(request: Request) {
     if (data.agreeTerms !== "true") {
       return NextResponse.json({ error: "Terms must be accepted" }, { status: 400 });
     }
+    const datesError = dateRangeError(data.startDate, data.endDate);
+    if (datesError) return NextResponse.json({ error: datesError }, { status: 400 });
 
     const logoFile = fd.get("companyLogo");
     const cardFile = fd.get("businessCard");
@@ -141,6 +144,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Company registration API error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return formError(error);
   }
 }

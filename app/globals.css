@@ -2,6 +2,25 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
+  /* Semantic colours used by the imported proposal controls. */
+  --color-background: #ffffff;
+  --color-foreground: #182b33;
+  --color-primary: #a44832;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f4f3ef;
+  --color-secondary-foreground: #182b33;
+  --color-muted: #f4f3ef;
+  --color-muted-foreground: #59666b;
+  --color-accent: #eeeae3;
+  --color-accent-foreground: #182b33;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #182b33;
+  --color-card: #ffffff;
+  --color-card-foreground: #182b33;
+  --color-input: #d6d3ca;
+  --color-ring: #a44832;
+  --color-destructive: #b42318;
+
   /* ------------------------------------------------------------------
      Architectural Matte · Matt Black + Brick + Cream (v3.4)
      Rock-solid matt black primary, restrained brick-red accent (no
@@ -360,7 +379,7 @@
   --card: #ffffff;
   --ink: #0a0a0a;
   --ink-muted: #4a4843;
-  --ink-dim: #8a857c;
+  --ink-dim: #6f695f;
   --border: #e0d8c8;
   --border-hover: #c9bea7;
   --accent: #a8482e;

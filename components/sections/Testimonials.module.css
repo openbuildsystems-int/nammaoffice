@@ -1,0 +1,32 @@
+.rail { position: relative; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 0 12px; }
+.rail::-webkit-scrollbar { display: none; }
+.rail:focus-visible { outline: 2px solid #a44832; outline-offset: 5px; border-radius: 8px; }
+.card { flex: 0 0 calc((100% - 40px) / 3); min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; background: #fff; border: 1px solid #e5e1d9; border-radius: 18px; padding: 26px; box-shadow: 0 4px 12px #30261904; }
+.cardTop { display: flex; align-items: center; justify-content: space-between; color: #a44832; margin-bottom: 20px; }
+.cardTop span { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: #686158; }
+.quote { font-size: 17px; line-height: 1.7; color: #38352f; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.read { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 12px; margin-bottom: 4px; color: #94412e; font-size: 12px; font-weight: 600; min-height: 28px; }
+.read:hover { text-decoration: underline; text-underline-offset: 4px; }
+.identity { display: flex; align-items: center; gap: 12px; padding-top: 26px; margin-top: auto; overflow-wrap: anywhere; }
+.avatar { flex-shrink: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #eee4da; color: #805b45; font-size: 13px; font-weight: 600; }
+.card:nth-child(3n + 2) .avatar { background: #e4e9e0; color: #50614a; }
+.card:nth-child(3n) .avatar { background: #e8e6ef; color: #625978; }
+.name { font-size: 14px; font-weight: 600; color: #242723; }
+.byline { margin-top: 3px; color: #746e64; font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.centre { display: flex; align-items: flex-start; gap: 6px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #efebe5; color: #787167; font-size: 11px; min-height: 31px; overflow-wrap: anywhere; }
+.centre svg { flex-shrink: 0; margin-top: 2px; }
+.footer { display: flex; align-items: center; gap: 30px; margin-top: 18px; }
+.count { font-size: 12px; color: #686158; white-space: nowrap; }
+.count strong { color: #38352f; font-weight: 600; }
+.progress { position: relative; height: 2px; flex: 1; background: #e2dcd2; border-radius: 2px; }
+.progress span { position: absolute; height: 2px; background: #a44832; }
+.controls { display: flex; gap: 8px; margin-left: auto; }
+.controls button, .close { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #d6d0c6; border-radius: 50%; color: #38352f; background: transparent; }
+.controls button:hover { background: #a44832; border-color: #a44832; color: white; }
+.dialog { position: fixed; inset: 0; margin: auto; width: min(640px, calc(100% - 32px)); max-height: calc(100dvh - 48px); padding: 40px; border: 0; border-radius: 20px; color: #38352f; background: #fffcf7; overscroll-behavior: contain; }
+.dialog::backdrop { background: #19191599; backdrop-filter: blur(4px); }
+.close { position: absolute; right: 16px; top: 16px; }
+.readerMark { color: #a44832; margin: 8px 0 24px; }
+.fullQuote { font-size: 19px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 28px; }
+@media (max-width: 1023px) { .card { flex-basis: calc((100% - 20px) / 2); } }
+@media (max-width: 639px) { .card { flex-basis: 90%; padding: 24px; } .rail { gap: 14px; } .quote { font-size: 16px; } .progress { display: none; } .footer { gap: 12px; } .dialog { padding: 28px; } }

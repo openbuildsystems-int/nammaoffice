@@ -21,22 +21,27 @@ export function ZohoFormEmbed({ url, title }: ZohoFormEmbedProps) {
   const [height, setHeight] = useState(1100);
 
   useEffect(() => {
+    let expected: URL;
+    try { expected = new URL(url); } catch { return; }
+    const formId = expected.pathname.match(/\/formperma\/([^/]+)\/?$/)?.[1];
+    if (!formId || !["https:", "http:"].includes(expected.protocol)) return;
     function onMessage(e: MessageEvent) {
+      const iframe = ref.current;
+      if (!iframe || e.source !== iframe.contentWindow || e.origin !== expected.origin) return;
       if (typeof e.data !== "string") return;
       const parts = e.data.split("|");
       if (parts.length < 2) return;
       const [perma, rawHeight] = parts;
-      const h = parseInt(rawHeight, 10);
-      const iframe = ref.current;
-      if (!iframe || !Number.isFinite(h)) return;
-      // Only react to messages from *our* form's iframe.
-      if (iframe.src.includes("formperma") && iframe.src.includes(perma)) {
-        setHeight(h + 15);
-      }
+      if (perma !== formId || rawHeight.length > 32 || !/^\d+(?:\.\d+)?$/.test(rawHeight)) return;
+      const h = Number(rawHeight);
+      if (!Number.isFinite(h) || h <= 0 || h > 20000) return;
+      // Allow long hosted forms while keeping a short confirmation usable.
+      // Zoho sends fractional CSS pixels, so round up rather than clipping.
+      setHeight(Math.ceil(Math.max(200, h)) + 15);
     }
     window.addEventListener("message", onMessage, false);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [url]);
 
   const src = url.includes("?") ? `${url}&zf_rszfm=1` : `${url}?zf_rszfm=1`;
 

@@ -48,12 +48,13 @@ export function Select({
           id={selectId}
           required={required}
           aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${selectId}-error` : undefined}
           className={cn(
             "w-full appearance-none rounded-brand border border-warm-border bg-[#fbfaf6] px-4 pr-11 py-3.5 text-[15px] font-sans text-warm-charcoal",
             "hover:bg-white hover:border-warm-charcoal/25",
             "focus:outline-none focus:bg-white focus:border-warm-charcoal/35 focus:shadow-[0_0_0_4px_rgba(184,85,58,0.10)]",
             "transition-all duration-200 cursor-pointer",
-            !props.value && "text-warm-charcoal/45",
+            !props.value && "text-warm-charcoal/65",
             props.disabled && "opacity-70 cursor-not-allowed bg-warm-cream/40 hover:bg-warm-cream/40",
             error &&
               "border-red-400 bg-red-50/30 focus:border-red-500 focus:shadow-[0_0_0_4px_rgba(239,68,68,0.10)]",
@@ -86,14 +87,14 @@ export function Select({
           })}
         </select>
         <ChevronDown
-          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-warm-charcoal/45"
+          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-warm-charcoal/65"
           strokeWidth={2}
         />
       </div>
       {hint && !error && (
         <p className="text-[12px] text-warm-charcoal/60 font-sans leading-relaxed">{hint}</p>
       )}
-      {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
+      {error && <p id={`${selectId}-error`} className="text-[13px] text-red-500 font-sans">{error}</p>}
     </div>
   );
 }

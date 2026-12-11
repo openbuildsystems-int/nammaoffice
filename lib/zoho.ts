@@ -1,3 +1,5 @@
+import { recordLocalDelivery } from "@/lib/forms/local-delivery";
+import { FormError } from "@/lib/forms/server";
 /**
  * Submit a record to a Zoho Forms public submission URL (the
  * `…/htmlRecords/submit` endpoint shown in Share → Public URL).
@@ -26,7 +28,7 @@ export async function submitToZohoForm(
       if (value === undefined || value === null || value === "") continue;
       fd.append(key, value as string | Blob);
     }
-    const res = await fetch(submissionUrl, { method: "POST", body: fd });
+    const res = await fetch(submissionUrl, { method: "POST", signal: AbortSignal.timeout(15000), body: fd });
     const bodyText = await res.text();
     const titleMatch = bodyText.match(/<title>([^<]*)<\/title>/i);
     const title = titleMatch?.[1] ?? "(none)";
@@ -81,6 +83,7 @@ export async function submitToZohoFormJson(
   formUrl: string | undefined,
   fields: Record<string, ZohoJsonValue>
 ): Promise<boolean> {
+  if (process.env.PUBLIC_FORMS_MODE === "local") { await recordLocalDelivery("zoho-record", { formUrl, fields }); return true; }
   if (!formUrl) return false;
 
   try {
@@ -92,7 +95,7 @@ export async function submitToZohoFormJson(
       cleaned[k] = v;
     }
     const res = await fetch(recordsUrl, {
-      method: "POST",
+      method: "POST", signal: AbortSignal.timeout(15000),
       headers: {
         "Content-Type": "application/json",
         Accept: "application/zoho.forms-v1+json",
@@ -102,10 +105,7 @@ export async function submitToZohoFormJson(
       },
       body: JSON.stringify(cleaned),
     });
-    const bodyText = await res.text();
-    console.log(
-      `[zoho-json] status=${res.status} body=${bodyText.slice(0, 300).replace(/\s+/g, " ")}`,
-    );
+    await res.text();
     if (!res.ok) {
       console.error(`[zoho-json] submission failed (${res.status})`);
       return false;
@@ -140,6 +140,7 @@ export async function uploadZohoFile(
   file: File,
   opts: { formUrl: string; fieldLinkName: string; uploadEndpoint?: string }
 ): Promise<string | null> {
+  if (process.env.PUBLIC_FORMS_MODE === "local") { const id = await recordLocalDelivery("zoho-attachment", { name: file.name, type: file.type, size: file.size, field: opts.fieldLinkName }); return `/local-test/${id}`; }
   try {
     const url = new URL(opts.formUrl);
     // pathname: /<portal>/form/<formLinkName>/formperma/<perma>
@@ -155,7 +156,7 @@ export async function uploadZohoFile(
     const bytes = Buffer.from(await file.arrayBuffer());
 
     const res = await fetch(uploadUrl, {
-      method: "POST",
+      method: "POST", signal: AbortSignal.timeout(15000),
       headers: {
         "Content-Type": file.type || "application/octet-stream",
         "x-service": "forms",
@@ -176,9 +177,9 @@ export async function uploadZohoFile(
     const text = await res.text();
     if (!res.ok) {
       console.error(
-        `[zoho-upload] ${opts.fieldLinkName} failed (${res.status}): ${text.slice(0, 200)}`
+        `[zoho-upload] ${opts.fieldLinkName} failed (${res.status}): [response withheld]`
       );
-      return null;
+      throw new FormError("An attachment could not be delivered. Please retry your submission.", 502);
     }
     let filepath: string | undefined;
     try {
@@ -191,12 +192,12 @@ export async function uploadZohoFile(
       if (xmsg) filepath = decodeURIComponent(xmsg);
     }
     if (!filepath) {
-      console.error(`[zoho-upload] no filepath in response: ${text.slice(0, 200)}`);
-      return null;
+      console.error(`[zoho-upload] no filepath in response: [response withheld]`);
+      throw new FormError("An attachment could not be delivered. Please retry your submission.", 502);
     }
     return filepath;
   } catch (err) {
-    console.error("[zoho-upload] threw:", err);
-    return null;
+    void err;
+    throw new FormError("An attachment could not be delivered. Please retry your submission.", 502);
   }
 }

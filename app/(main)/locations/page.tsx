@@ -1,32 +1,15 @@
 import type { Metadata } from "next";
-import { cities, locations } from "@/lib/data/locations";
+import { getLocationDirectory } from "@/lib/studio/locations";
 import { LocationsShowcase } from "@/components/sections/LocationsShowcase";
-
-const totalCentres = locations.length;
-const totalCities = cities.length;
-const cityListAnd = cities
-  .map((c) => c.name)
-  .join(", ")
-  .replace(/, ([^,]*)$/, " and $1");
-const centreBreakdown = cities
-  .map((c) => {
-    const n = locations.filter((l) => l.city === c.slug).length;
-    return `${c.name} (${n})`;
-  })
-  .join(", ");
-
-export const metadata: Metadata = {
-  alternates: { canonical: "/locations" },
-  title: `All Locations - ${totalCentres} Centres Across ${cityListAnd}`,
-  description: `NammaOffice has ${totalCentres} centres across ${totalCities} cities - ${centreBreakdown}. Find your nearest premium coworking space.`,
-};
-
-/**
- * /locations now reuses the LocationsShowcase bento that anchors the
- * home page (#centres). Same look, same data, just hides the loop-back
- * "View all centres" affordance and uses an "Our centres" eyebrow that
- * reads more naturally as a destination page than a teaser.
- */
-export default function LocationsPage() {
-  return <LocationsShowcase hideViewAll eyebrow="Our centres" />;
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema, locationListSchema } from "@/lib/schemas";
+export async function generateMetadata(): Promise<Metadata> {
+  const { cities, locations } = await getLocationDirectory();
+  const description = locations.length ? `Explore ${locations.length} NammaOffice ${locations.length === 1 ? "centre" : "centres"} across ${cities.map(c => c.name).join(", ")}. Compare workspaces, amenities and addresses.` : "Explore NammaOffice coworking locations. Compare workspaces, amenities and addresses, and contact us to arrange a visit.";
+  return pageMetadata({ title: "Our Coworking Locations", description, path: "/locations" });
+}
+export default async function LocationsPage() {
+  const { locations } = await getLocationDirectory();
+  return <><JsonLd data={breadcrumbSchema([{ name: "Home", href: "/" }, { name: "Locations", href: "/locations" }])} /><JsonLd data={locationListSchema(locations, "/locations")} /><LocationsShowcase hideViewAll eyebrow="Our centres" /></>;
 }

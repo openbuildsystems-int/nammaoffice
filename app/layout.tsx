@@ -1,12 +1,10 @@
-import { cityNames } from "@/lib/data/locations";
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { SITE_ORIGIN, siteRobots } from "@/lib/seo";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
-import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
-import GoogleTagManager from "@/components/analytics/GoogleTagManager";
-import MetaPixel from "@/components/analytics/MetaPixel";
-import { SmoothScroll } from "@/components/providers/SmoothScroll";
+import "@/components/studio/studio.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -36,28 +34,30 @@ const satoshi = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://nammaoffice.com"),
+const baseMetadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
-    default: `NammaOffice - Premium Coworking Spaces in ${cityNames}`,
+    default: "NammaOffice | Coworking Spaces in Tamil Nadu",
     template: "%s | NammaOffice",
   },
   description:
-    `Premium coworking spaces, private cabins, managed offices, and meeting halls across ${cityNames}. Book a tour today.`,
+    "Premium coworking spaces, private cabins, managed offices, and meeting halls across our growing network of centres. Book a tour today.",
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: "NammaOffice",
-    images: [{ url: "/og-default.jpg", width: 1200, height: 630 }],
+    images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "NammaOffice coworking spaces" }],
   },
   twitter: {
     card: "summary_large_image",
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  // Do not bake staging/production indexing rules into a reusable Docker image.
+  await connection();
+  return { ...baseMetadata, robots: siteRobots() };
+}
 
 export default function RootLayout({
   children,
@@ -82,11 +82,7 @@ export default function RootLayout({
               "(function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}if(window.caches&&window.caches.keys){window.caches.keys().then(function(ks){ks.forEach(function(k){window.caches.delete(k);});}).catch(function(){});}}catch(e){}})();",
           }}
         />
-        <SmoothScroll />
-        <GoogleTagManager />
         {children}
-        <GoogleAnalytics />
-        <MetaPixel />
       </body>
     </html>
   );

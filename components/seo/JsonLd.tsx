@@ -1,9 +1,4 @@
-/**
- * Renders a JSON-LD structured-data block. Server-safe (no client JS). The
- * payload is our own trusted, code-generated schema object (never user input).
- * We still escape `<` to `<` so a stray "</script>" inside any string can
- * never break out of the script tag (the recommended safe JSON-LD pattern).
- */
+/** Escape CMS strings so markup inside a quote or title cannot close the script. */
 export function JsonLd({ data }: { data: object }) {
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
   return (

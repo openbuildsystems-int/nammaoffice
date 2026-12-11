@@ -1,15 +1,16 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { VendorForm } from "@/components/forms/VendorForm";
 import { ZohoFormEmbed } from "@/components/forms/ZohoFormEmbed";
 import { FormPageShell } from "@/components/sections/FormPageShell";
 import { embedUrlFor } from "@/lib/forms/mode";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/registration/vendor" },
+export const metadata: Metadata = pageMetadata({
   title: "Vendor Onboarding",
-  description:
-    "Apply to become a NammaOffice vendor. Cleaning, security, pantry, IT/AV, maintenance, stationery, furniture and more.",
-};
+  description: "Apply to become a NammaOffice vendor. Cleaning, security, pantry, IT/AV, maintenance, stationery, furniture and more.",
+  path: "/registration/vendor",
+  robots: { index: false, follow: true },
+});
 
 export default function VendorRegistrationPage() {
   const embed = embedUrlFor("vendor");

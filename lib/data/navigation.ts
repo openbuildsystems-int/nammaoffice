@@ -1,52 +1,47 @@
-import type { NavItem } from "@/lib/types";
+import type { NavChild, NavItem } from "@/lib/types";
 
 /**
  * Top nav order chosen by client:
- *   Home · About · Locations · Amenities · Franchise · Forms
+ *   Home · About · Locations · Amenities · Franchise · Resources · Forms
  *
  * Contact is intentionally NOT a top-level page - the live Wix site
  * doesn't have one either. Phone, email and WhatsApp in the header /
  * footer / floating button are the contact funnels; visitors who want
  * a tour book one via the Bookings form.
  *
- * "Forms" is the single dropdown - houses the four registration forms
+ * "Forms" houses the registration forms
  * (Company / User / Vendor), the combined Bookings + Gate Pass form,
  * and the Service Desk ticket form. Bookings and Gate Pass were
  * separate menu items but they post to the same Zoho form, so the
  * single entry just toggles `requestType` inside the page.
  * Amenities scrolls to the home-page #amenities anchor.
  */
+export const resourceLinks: NavChild[] = [
+  { label: "Blogs", href: "/blogs", description: "Ideas and stories for better work.", icon: "Newspaper" },
+  { label: "Client Stories", href: "/case-studies", description: "Case studies from teams building their businesses at NammaOffice.", icon: "Sparkles" },
+  { label: "News & Videos", href: "/news", description: "Updates, events and videos from our centres.", icon: "Newspaper" },
+];
+
 export const navigation: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About", href: "/#about" },
   { label: "Locations", href: "/#centres" },
   { label: "Amenities", href: "/#amenities" },
   { label: "Franchise", href: "/franchise" },
-  // Resources is hidden until the pages it links to actually exist.
-  // /blogs, /case-studies and /news all 404 in production: the menu was
-  // committed while the route files were still untracked, so visitors on
-  // nammaoffice.com were being sent to dead pages. Uncomment this once
-  // those routes ship with real content (the drafted posts are fictional
-  // placeholders and must not be published as-is).
-  // {
-  //   label: "Resources",
-  //   href: "/case-studies",
-  //   children: [
-  //     { label: "Blog", href: "/blogs", description: "Ideas and stories for better work.", icon: "Newspaper" },
-  //     {
-  //       label: "Client Stories",
-  //       href: "/case-studies",
-  //       description: "Case studies - how teams across Tamil Nadu grow with NammaOffice.",
-  //       icon: "Sparkles",
-  //     },
-  //     {
-  //       label: "News & Videos",
-  //       href: "/news",
-  //       description: "Updates, events, walkthroughs and insights from our centres.",
-  //       icon: "Newspaper",
-  //     },
-  //   ],
-  // },
+  {
+    label: "Explore",
+    href: "/opportunities",
+    children: [
+      { label: "Opportunities", href: "/opportunities", description: "Find a job, post a role and manage your applications.", icon: "Briefcase" },
+      { label: "SheRise - Workspaces for Women", href: "/sherise", description: "Space for women to work, build and lead.", icon: "Building2" },
+      { label: "iShoot - Podcast Studio", href: "/ishoot", description: "A space for podcasts, conversations and live commerce.", icon: "Mic" },
+    ],
+  },
+  {
+    label: "Resources",
+    href: "/blogs",
+    children: resourceLinks,
+  },
   {
     label: "Forms",
     href: "/forms",
@@ -84,3 +79,12 @@ export const navigation: NavItem[] = [
     ],
   },
 ];
+
+export type ResourceAvailability = { blog: boolean; "case-study": boolean; news: boolean };
+const resourceKinds: Record<string, keyof ResourceAvailability> = {
+  "/blogs": "blog", "/case-studies": "case-study", "/news": "news",
+};
+export function navigationForResources(available: ResourceAvailability): NavItem[] {
+  const children = resourceLinks.filter(link => available[resourceKinds[link.href]]);
+  return navigation.flatMap(item => item.label !== "Resources" ? [item] : children.length ? [{ ...item, href: children[0].href, children }] : []);
+}

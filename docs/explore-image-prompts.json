@@ -1,0 +1,34 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "file": "public/images/explore/sherise-community.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: editorial website supporting image for SheRise, NammaOffice workspaces for women. Create a warm, believable editorial photograph of three adult South Indian women professionals collaborating at a pale oak work table in a compact premium coworking office. One in a muted terracotta kurta, one in a neutral linen shirt, one in a dark rose blouse. They are focused on a laptop and notebook, candid expressions, natural hands, not looking at camera. Soft blush walls, daylight through tall windows, glass meeting room in background, green plants, ergonomic dark chairs. Architectural interior photo quality with tactile materials and natural skin texture, restrained cream/rose/oak palette. Landscape 3:2 composition with room context and all faces clearly inside the frame. No text, logos, watermarks, exaggerated luxury or stylised CGI. This is an illustrative concept scene, not a photograph of actual customers."
+    },
+    {
+      "file": "public/images/explore/ishoot-conversation.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: premium editorial supporting photograph for the iShoot Podcast Studio website, a NammaOffice initiative. Two adult South Indian professionals, a woman host and a man guest, seated comfortably facing each other at a round walnut podcast table during a thoughtful interview. Each has a professional black dynamic microphone on a boom arm correctly positioned near their mouth, headphones resting neatly on table, discreet camera on tripod visible toward one side. Compact contemporary recording room, warm timber slat acoustic wall, muted navy fabric panels, caramel upholstered chairs, soft practical lighting and large diffused key light outside frame. Natural candid gestures and realistic hands. Refined photography, tactile materials, no glossy CGI look. Landscape 3:2 composition, room context, subjects fully inside centre of frame. No text, logos, watermarks or fabricated on-screen interfaces. This is an illustrative concept of podcast recording, not actual customers."
+    },
+    {
+      "file": "public/images/explore/sherise-workspace.webp",
+      "source": "output/design/namma-office-stall-initiatives-v2/Assets/sherise-premium-workspace.png",
+      "provenance": "Previously generated with built-in image_gen; original prompt in output/design/namma-office-stall-initiatives-v2/Source/AI-Image-Prompts.json."
+    },
+    {
+      "file": "public/images/explore/ishoot-studio.webp",
+      "source": "output/design/namma-office-stall-initiatives-v2/Assets/ishoot-studio-branded.png",
+      "provenance": "Previously generated with built-in image_gen; original prompt in output/design/namma-office-stall-initiatives-v2/Source/AI-Image-Prompts.json."
+    }
+  ],
+  "logos": [
+    {
+      "file": "public/images/explore/sherise-logo.webp",
+      "source": "output/design/namma-office-stall-initiatives-v2/Assets/sherise-original.jpeg"
+    },
+    {
+      "file": "public/images/explore/ishoot-logo.svg",
+      "source": "output/design/namma-office-stall-initiatives-v2/Assets/ishoot-full-logo.svg"
+    }
+  ],
+  "processing": "Photos resized to at most 1600 pixels wide and encoded as WebP at quality 85. SheRise logo encoded as WebP at quality 95. Original iShoot SVG preserved. No identity or scene edits during optimisation."
+}

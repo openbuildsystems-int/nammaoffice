@@ -1,5 +1,6 @@
+"use client";
 import { BRAND } from "@/lib/constants";
-import { cityNames, cities, locations } from "@/lib/data/locations";
+import { useLocationDirectory } from "@/components/providers/LocationDirectory";
 import { formatPhone } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +14,9 @@ const formsLinks = [
 ];
 
 const serviceLinks = [
+  { label: "Opportunities", href: "/opportunities" },
+  { label: "SheRise — Workspaces for Women", href: "/sherise" },
+  { label: "iShoot — Podcast Studio", href: "/ishoot" },
   { label: "Managed Offices & BOT", href: "/bookings" },
   { label: "Meeting Halls & Gate Pass", href: "/bookings" },
   { label: "Service Desk", href: "/service-request" },
@@ -28,6 +32,7 @@ const legalLinks = [
 ];
 
 export function Footer() {
+  const { cities, locations } = useLocationDirectory();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -83,7 +88,7 @@ export function Footer() {
               Ready to claim your space?
             </h2>
             <p className="mt-3 text-[15px] text-white/65 max-w-xl leading-relaxed">
-              Book a meeting hall, request a gate pass, or talk to us about a managed office across {cityNames}.
+              Book a meeting hall, request a gate pass, or talk to us about a managed office{cities.length > 0 ? ` across ${cities.map(city=>city.name).join(", ").replace(/, ([^,]*)$/, ", or $1")}` : ""}.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
@@ -184,7 +189,7 @@ export function Footer() {
 
         <FooterLocations />
         <FooterColumn title="Forms" links={formsLinks} />
-        <FooterColumn title="Service Desk" links={serviceLinks} />
+        <FooterColumn title="Explore & services" links={serviceLinks} />
       </div>
 
       {/* Bottom bar */}
@@ -255,6 +260,7 @@ function FooterAccordion({
 }
 
 function FooterLocations() {
+  const { cities, locations } = useLocationDirectory();
   return (
     <FooterAccordion title="Locations">
       <div className="flex flex-col gap-5">

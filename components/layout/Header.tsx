@@ -1,15 +1,16 @@
 "use client";
 
+import { useResourceAvailability } from "@/lib/hooks/use-resource-availability";
 import { BRAND } from "@/lib/constants";
-import { cities, locations } from "@/lib/data/locations";
-import { navigation } from "@/lib/data/navigation";
+import { useLocationDirectory } from "@/components/providers/LocationDirectory";
+import { navigationForResources, type ResourceAvailability } from "@/lib/data/navigation";
 import { cn, formatPhone } from "@/lib/utils";
 import { useActiveHref } from "@/lib/hooks/use-active-href";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Briefcase,
@@ -21,7 +22,10 @@ import {
   Mail,
   MapPin,
   Menu,
+  Mic,
+  Newspaper,
   Phone,
+  Sparkles,
   TicketCheck,
   UserPlus,
   X,
@@ -32,11 +36,14 @@ import {
 // navigation.ts entry introduces a new `icon` value.
 const NAV_ICONS: Record<string, LucideIcon> = {
   Building2,
+  Mic,
   UserPlus,
   Briefcase,
   CalendarCheck,
   TicketCheck,
   LifeBuoy,
+  Newspaper,
+  Sparkles,
 };
 const DEFAULT_NAV_ICON: LucideIcon = FileText;
 
@@ -118,7 +125,9 @@ import type { NavChild, NavItem } from "@/lib/types";
  *                                 logo + hamburger. Full-screen cream
  *                                 overlay menu.
  */
-export function Header() {
+export function Header({ resources }: { resources: ResourceAvailability }) {
+  const navigation = navigationForResources(useResourceAvailability(resources));
+  const { cities, locations } = useLocationDirectory();
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
@@ -133,9 +142,35 @@ export function Header() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open || !overlayRef.current) return;
+    const overlay = overlayRef.current;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const siblings: { element: HTMLElement; inert: boolean }[] = [];
+    for (let node: HTMLElement | null = overlay; node && node !== document.body; node = node.parentElement) {
+      for (const sibling of Array.from(node.parentElement?.children || [])) {
+        if (sibling !== node && sibling instanceof HTMLElement) {
+          siblings.push({ element: sibling, inert: sibling.inert }); sibling.inert = true;
+        }
+      }
+    }
+    const focusable = () => Array.from(overlay.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),[tabindex="0"]')).filter(el => el.getClientRects().length > 0);
+    (overlay.querySelector<HTMLElement>('[aria-label="Close menu"]') || overlay).focus();
+    const trap = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); setOpen(false); return; }
+      if (event.key !== "Tab") return;
+      const items = focusable(), first = items[0], last = items.at(-1);
+      if (!first) { event.preventDefault(); overlay.focus(); }
+      else if (event.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement))) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", trap, true);
     return () => {
-      document.body.style.overflow = "";
+      document.removeEventListener("keydown", trap, true);
+      document.body.style.overflow = overflow;
+      for (const item of siblings) item.element.inert = item.inert;
+      previous?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -161,9 +196,11 @@ export function Header() {
   }, [open]);
 
   // Close overlay on route change.
-  useEffect(() => {
+  const [previousPathname, setPreviousPathname] = useState(pathname);
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   return (
     <>
@@ -207,7 +244,7 @@ export function Header() {
                 className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10.5px] uppercase tracking-[0.12em] font-semibold"
                 style={{
                   background: "rgba(184, 85, 58, 0.18)",
-                  color: "var(--accent-soft)",
+                  color: "#edab8d",
                   border: "1px solid rgba(184, 85, 58, 0.3)",
                 }}
               >
@@ -307,7 +344,7 @@ export function Header() {
             </Link>
 
             {/* Center nav */}
-            <nav className="hidden lg:flex items-center h-full" aria-label="Main navigation">
+            <nav className="hidden xl:flex items-center h-full" aria-label="Main navigation">
               {navigation.map((item) =>
                 item.children?.length ? (
                   <NavDropdown key={item.href} item={item} pathname={pathname} />
@@ -330,13 +367,13 @@ export function Header() {
               </Link>
               <button
                 onClick={() => setOpen(true)}
-                className="lg:hidden w-11 h-11 rounded-md flex items-center justify-center"
+                className="xl:hidden w-11 h-11 rounded-md flex items-center justify-center"
                 style={{
                   background: "rgba(255,255,255,0.12)",
                   border: "1px solid rgba(255,255,255,0.25)",
                   color: "#fff",
                 }}
-                aria-label="Open menu"
+                aria-label="Open menu" aria-expanded={open} aria-controls="mobile-navigation"
               >
                 <Menu className="w-5 h-5" strokeWidth={2} />
               </button>
@@ -350,6 +387,7 @@ export function Header() {
         {open && (
           <motion.div
             ref={overlayRef}
+            id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Navigation" tabIndex={-1}
             className="fixed inset-0 z-[60] flex flex-col"
             style={{ background: "#0E0E0E", color: "#fff" }}
             initial={{ opacity: 0 }}
@@ -590,6 +628,8 @@ function NavDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
     children.some((c) => pathname === c.href || pathname.startsWith(c.href + "/"));
 
   const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cancelClose = () => {
@@ -611,18 +651,33 @@ function NavDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
         setOpen(true);
       }}
       onMouseLeave={scheduleClose}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) scheduleClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") { event.preventDefault(); cancelClose(); setOpen(false); triggerRef.current?.focus(); }
+      }}
     >
       <button
+        ref={triggerRef}
         type="button"
         className="relative h-full flex items-center gap-1.5 px-3 xl:px-4 text-[12.5px] font-bold uppercase tracking-[0.12em] whitespace-nowrap transition-colors"
         style={{ color: isParentActive ? "var(--accent)" : "rgba(255,255,255,0.65)" }}
-        onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+        onMouseEnter={(e) => { cancelClose(); setOpen(true); e.currentTarget.style.color = "#fff"; }}
         onMouseLeave={(e) => {
           if (!isParentActive) e.currentTarget.style.color = "rgba(255,255,255,0.65)";
           else e.currentTarget.style.color = "var(--accent)";
         }}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={menuId}
+        onClick={(event) => {
+          cancelClose();
+          // Hover opens the panel before a mouse click; keep it open for that
+          // click. Enter/Space can toggle it without requiring a pointer.
+          if (event.detail === 0) setOpen((value) => !value);
+          else setOpen(true);
+        }}
       >
         {item.label}
         <ChevronDown
@@ -651,6 +706,8 @@ function NavDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
                 backdropFilter: "blur(12px)",
                 WebkitBackdropFilter: "blur(12px)",
               }}
+              id={menuId}
+              aria-label={item.label}
               role="menu"
             >
               <div className="p-1.5">

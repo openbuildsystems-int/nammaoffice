@@ -1,0 +1,28 @@
+"use client";
+/* eslint-disable @next/next/no-img-element -- Private CMS media uses the staff session. */
+import { useCallback,useEffect,useRef,useState } from "react";
+import { Plus } from "lucide-react";
+import { StudioLink as Link } from "./DraftNavigation";
+import { request } from "@/lib/studio/client";
+import { sections } from "./sections";
+import type { Kind } from "@/lib/studio/validation";
+import type { Actor } from "@/lib/studio/access";
+import type { Entry } from "@/lib/studio/entries";
+function title(e:Entry){return e.draft.title||e.draft.name||"Untitled draft";}
+function stateLabel(e:Entry){if(e.kind==="promotion"&&e.workflow==="draft"&&!e.published_revision)return "Not published";return e.published_revision&&e.workflow!=="published"?`${e.kind==="promotion"?"Published":"Live"} · ${e.workflow} changes`:e.workflow;}
+export function EntryList({kind,initial}:{kind:Kind;actor:Actor;initial:{items:Entry[];total:number}}){
+ const[items,setItems]=useState<Entry[]>(initial.items),[total,setTotal]=useState(initial.total),[page,setPage]=useState(1),[search,setSearch]=useState(""),[trash,setTrash]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState("");const section=sections[kind];const firstLoad=useRef(true),activeRequest=useRef<AbortController|null>(null);
+ const load=useCallback(async()=>{
+  activeRequest.current?.abort();const controller=new AbortController();activeRequest.current=controller;setLoading(true);setError("");
+  try{const data=await request<{items:Entry[];total:number}>(`/api/studio/entries?kind=${kind}&page=${page}&q=${encodeURIComponent(search)}&trash=${trash}`,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});if(!controller.signal.aborted){setItems(data.items);setTotal(data.total);}}
+  catch(e){if(!controller.signal.aborted)setError((e as Error).message);}
+  finally{if(activeRequest.current===controller)setLoading(false);}
+ },[kind,page,search,trash]);
+ useEffect(()=>{
+  if(firstLoad.current){firstLoad.current=false;return()=>activeRequest.current?.abort();}
+  activeRequest.current?.abort();const timer=setTimeout(load,search?250:0);
+  return()=>{clearTimeout(timer);activeRequest.current?.abort();};
+ },[load,search]);
+ async function restore(e:Entry){try{await request(`/api/studio/entries/${e.id}`,{method:"PATCH",body:JSON.stringify({version:e.version,action:"restore-trash"})});await load();}catch(e){setError((e as Error).message);}}
+ return <><div className="studio-heading"><div><h1>{section.label}</h1><p className="studio-muted">{kind==="opportunity"?"Curate candidate profiles and resumes for companies to browse.":kind==="logo"?"Manage the brands displayed on your website.":kind==="promotion"?"Upload a poster and publish it on your homepage.":kind==="location"?"Add centres and keep addresses, contact details and photos up to date.":"Create, review and publish your next story."}</p></div><Link href={`/admin/${section.path}?new=1`} className="studio-button primary"><Plus size={16}/>Add {section.single}</Link></div>{error&&<div className="studio-alert" role="alert">{error}</div>}<div className="studio-toolbar"><input className="studio-search" placeholder={kind==="promotion"?"Search posters…":"Search content…"} aria-label={kind==="promotion"?"Search posters":"Search content"} value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}}/><button className="studio-button small" onClick={()=>{setTrash(!trash);setPage(1);}}>{trash?"Show content":"View trash"}</button></div>{loading&&<p role="status" className="studio-muted" style={{marginBottom:12}}>Loading content…</p>}<div className="studio-card" style={{padding:0}} aria-busy={loading}>{items.length?<div className="studio-scroll"><table className="studio-table"><thead><tr><th>{kind==="opportunity"?"Candidate":kind==="logo"?"Client":kind==="promotion"?"Poster":"Title"}</th><th>Status</th><th>Updated</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{items.map(e=><tr key={e.id}><td><div className="studio-row">{kind==="promotion"&&e.draft.coverMediaId&&<img src={`/media/${e.draft.coverMediaId}/thumb`} alt="" width={58} height={64} style={{objectFit:"contain",borderRadius:4,background:"#f0eee8"}}/>}{kind==="logo"&&e.draft.mediaId&&<img src={`/media/${e.draft.mediaId}/thumb`} alt="" width={72} height={45} style={{objectFit:"contain",maxHeight:45}}/>}<div><Link href={`/admin/${section.path}?edit=${e.id}`} style={{fontWeight:600}}>{title(e)}</Link>{kind!=="promotion"&&e.draft.slug&&<p className="studio-muted" style={{fontSize:11}}>/{section.path}/{e.draft.slug}</p>}</div></div></td><td><span className={`studio-badge ${e.workflow}`}>{trash?"In trash":stateLabel(e)}</span></td><td className="studio-muted" style={{fontSize:12,whiteSpace:"nowrap"}}>{new Date(e.updated_at).toLocaleDateString("en-IN")}</td><td>{trash?<button className="studio-button small" onClick={()=>restore(e)}>Restore draft</button>:<Link href={`/admin/${section.path}?edit=${e.id}`} className="studio-button small">Edit</Link>}</td></tr>)}</tbody></table></div>:<div className="studio-empty"><h2>{loading?"Loading…":trash?"Trash is empty":`Your ${section.label.toLowerCase()} will appear here`}</h2><p>{!loading&&!trash&&(kind==="promotion"?"Upload your first poster to get started.":"Start with a draft. Only published content appears on the website.")}</p></div>}</div><div className="studio-pagination"><span className="studio-muted">{total} items · page {page}</span><div className="studio-row"><button disabled={page===1} className="studio-button small" onClick={()=>setPage(page-1)}>Previous</button><button disabled={page*25>=total} className="studio-button small" onClick={()=>setPage(page+1)}>Next</button></div></div></>;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { PublicFormError, usePublicFormSubmission } from "./usePublicFormSubmission";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
@@ -11,7 +12,7 @@ import { FileUpload } from "@/components/ui/FileUpload";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { CheckCircle2 } from "lucide-react";
 import { scrollToFirstError } from "@/lib/forms/scrollToFirstError";
-import { isValidEmail, isValidPhone } from "@/lib/forms/validators";
+import { isValidEmail, isValidPhone, isValidDate } from "@/lib/forms/validators";
 
 // Must mirror the Zoho "TShirt Size" (Dropdown1) options EXACTLY - Zoho
 // rejects any value that isn't one of its options. Zoho offers S…XXXL (no XS).
@@ -66,8 +67,7 @@ export function UserRegistrationForm() {
   const [form, setForm] = useState<FormState>(INITIAL);
   const [aadhaar, setAadhaar] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const { formRef, pending, status, serverError, submit, clearServerError } = usePublicFormSubmission();
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -88,6 +88,8 @@ export function UserRegistrationForm() {
       errs.phone = "Enter a valid phone number";
     }
     if (!form.dob) errs.dob = "Date of birth is required";
+    else if (!isValidDate(form.dob)) errs.dob = "Choose a valid date of birth";
+    else if (new Date(`${form.dob}T00:00:00`) > new Date()) errs.dob = "Date of birth must not be in the future";
     if (!form.agreeTerms) errs.agreeTerms = "Please accept the terms & conditions";
     if (form.email && !isValidEmail(form.email)) {
       errs.email = "Enter a valid email";
@@ -97,35 +99,21 @@ export function UserRegistrationForm() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setServerError(null);
+    if (pending.current) return;
+    clearServerError();
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
-      scrollToFirstError();
+      scrollToFirstError(e.currentTarget);
       return;
     }
     setErrors({});
-    setStatus("loading");
 
     const fd = new FormData();
-    Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
+    Object.entries(form).forEach(([k, v]) => fd.append(k, typeof v === "string" ? v.trim() : String(v)));
     if (aadhaar) fd.append("aadhaar", aadhaar);
 
-    try {
-      const res = await fetch("/api/registration/user", { method: "POST", body: fd });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setServerError(
-          data?.error ??
-            "Something went wrong. Please try again, or call us at +91 9092109213.",
-        );
-        setStatus("error");
-        return;
-      }
-      setStatus("success");
-    } catch {
-      setStatus("error");
-    }
+    await submit(() => fetch("/api/registration/user", { method: "POST", body: fd }));
   }
 
   if (status === "success") {
@@ -141,10 +129,12 @@ export function UserRegistrationForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate aria-busy={status === "loading"} className="space-y-5">
+      <fieldset disabled={status === "loading"} className="min-w-0 border-0 p-0 space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
           label="Name"
+          required
           type="text"
           placeholder="Your full name"
           value={form.name}
@@ -170,6 +160,7 @@ export function UserRegistrationForm() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
           label="Phone"
+          required
           type="tel"
           placeholder="+91 9000000000"
           value={form.phone}
@@ -242,7 +233,7 @@ export function UserRegistrationForm() {
         label="Aadhaar Card"
         name="aadhaar"
         accept=".jpg,.jpeg,.png,.pdf"
-        maxSizeMB={15}
+        maxSizeMB={5}
         helperText="Upload a scan or photo. Used only for membership KYC. Transmitted over TLS, stored encrypted, and accessed only by the NammaOffice onboarding team. See our privacy policy for retention details."
         value={aadhaar}
         onChange={setAadhaar}
@@ -289,12 +280,8 @@ export function UserRegistrationForm() {
         {status === "loading" ? "Registering…" : "Register"}
       </Button>
 
-      {status === "error" && (
-        <p className="text-sm text-red-500 font-sans text-center">
-          {serverError ??
-            "Something went wrong. Please try again, or call us at +91 9092109213."}
-        </p>
-      )}
+      </fieldset>
+      <PublicFormError message={serverError} />
     </form>
   );
 }

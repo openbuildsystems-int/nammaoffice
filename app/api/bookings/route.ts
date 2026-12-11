@@ -1,4 +1,7 @@
+import { readPublicJson, formError, FormError } from "@/lib/forms/server";
 import { NextResponse } from "next/server";
+import { formatBookingDateTime, parseBookingDateTime } from "@/lib/forms/booking-date";
+import { isValidEmail, isValidPhone, phoneDigits } from "@/lib/forms/validators";
 import { submitToZohoFormJson, type ZohoJsonValue } from "@/lib/zoho";
 import {
   getBookingRooms,
@@ -57,39 +60,12 @@ function resolveZohoVenue(
   return rooms.find((r) => r.id === room)?.zohoValue;
 }
 
-/**
- * Format a JS Date string into Zoho's dd-MMM-yyyy hh:mm AM/PM format,
- * pinned to Asia/Kolkata so the dashboard column reads cleanly.
- */
-function formatZohoDateTime(input: string): string {
-  try {
-    const d = new Date(input);
-    const datePart = new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    })
-      .format(d)
-      .replace(/ /g, "-");
-    const timePart = new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    })
-      .format(d)
-      .toUpperCase()
-      .replace(/\s+/g, " ");
-    return `${datePart} ${timePart}`;
-  } catch {
-    return input;
-  }
-}
-
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as BookingPayload;
+    const raw = await readPublicJson(request);
+    const strings = ["requestType","companyName","bookingPersonName","bookingPersonContact","bookingPersonEmail","venue","room","companyToVisit","purpose","numParticipants","guestNames","bookingDateTime","duration","honeypot"];
+    if (strings.some(key => raw[key] !== undefined && typeof raw[key] !== "string") || (raw.agreeTerms !== undefined && typeof raw.agreeTerms !== "boolean")) throw new FormError("Invalid booking field value.");
+    const body = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value])) as unknown as BookingPayload;
 
     if (body.honeypot) {
       return NextResponse.json({ success: true });
@@ -100,13 +76,17 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: `Missing field: ${key}` }, { status: 400 });
       }
     }
+    if (!["booking", "gate-pass"].includes(body.requestType)) throw new FormError("Choose a meeting booking or gate pass request.");
+    const bookingDate = parseBookingDateTime(body.bookingDateTime);
+    if (!bookingDate) throw new FormError("Choose a valid booking date and time.");
+    if (!/^[1-9]\d{0,3}$/.test(body.numParticipants)) throw new FormError("Enter a whole number of participants from 1 to 9,999.");
     if (!body.agreeTerms) {
       return NextResponse.json({ error: "Terms must be accepted" }, { status: 400 });
     }
     if (body.requestType === "gate-pass" && !body.companyToVisit?.trim()) {
       return NextResponse.json({ error: "Company to visit is required for gate pass" }, { status: 400 });
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.bookingPersonEmail)) {
+    if (!isValidEmail(body.bookingPersonEmail)) {
       return NextResponse.json({ error: "Invalid email" }, { status: 400 });
     }
 
@@ -127,7 +107,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const formattedDateTime = formatZohoDateTime(body.bookingDateTime);
+    const formattedDateTime = formatBookingDateTime(bookingDate);
 
     // Build the JSON record. Field IDs were captured from the live
     // NammaofficeBookings form. TermsConditions is sent as boolean true
@@ -137,8 +117,8 @@ export async function POST(request: Request) {
     // Zoho's PhoneNumber field here is configured min 10 / max 12 digits and
     // rejects any non-digit char (Zoho error: "Enter only numbers"). Strip +
     // and spaces, and bound the length so Zoho never rejects the record.
-    const phone = body.bookingPersonContact.replace(/\D/g, "");
-    if (phone.length < 10 || phone.length > 12) {
+    const phone = phoneDigits(body.bookingPersonContact);
+    if (!isValidPhone(body.bookingPersonContact, 12)) {
       return NextResponse.json(
         { error: "Enter a valid phone number (10–12 digits, optionally with +91)." },
         { status: 400 },
@@ -190,6 +170,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Bookings API error:", err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return formError(err);
   }
 }

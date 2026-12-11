@@ -33,6 +33,7 @@ export function Checkbox({
             id={checkboxId}
             checked={checked}
             aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${checkboxId}-error` : undefined}
             className={cn(
               "peer appearance-none w-[18px] h-[18px] rounded-md border bg-white cursor-pointer transition-colors checked:bg-[var(--color-gold)] checked:border-[var(--color-gold)] hover:border-[var(--color-gold-300)] focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)] focus:ring-offset-1",
               error ? "border-red-400" : "border-warm-border",
@@ -48,7 +49,7 @@ export function Checkbox({
           {label}
         </span>
       </label>
-      {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
+      {error && <p id={`${checkboxId}-error`} className="text-[13px] text-red-500 font-sans">{error}</p>}
     </div>
   );
 }

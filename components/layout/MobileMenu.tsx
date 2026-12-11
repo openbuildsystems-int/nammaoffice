@@ -168,7 +168,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         <div className="px-5 py-4 border-t border-[var(--color-border)] space-y-3 bg-[var(--color-bg)]">
           <Link
             href="/bookings"
-            className="flex items-center justify-center gap-2 w-full h-12 bg-[var(--color-gold)] text-[var(--color-navy-deep)] text-[14px] font-semibold rounded-full hover:bg-[var(--color-gold-deep)] hover:text-white transition-colors shadow-[var(--shadow-cta)]"
+            className="flex items-center justify-center gap-2 w-full h-12 bg-[var(--color-gold)] text-white text-[14px] font-semibold rounded-full hover:bg-[var(--color-gold-deep)] hover:text-white transition-colors shadow-[var(--shadow-cta)]"
           >
             Book Now <span aria-hidden>→</span>
           </Link>

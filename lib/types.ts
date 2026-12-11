@@ -2,6 +2,8 @@ export interface Location {
   slug: string;
   name: string;
   city: CitySlug;
+  /** Public city spelling from the published CMS revision. */
+  cityName?: string;
   address: string;
   /**
    * Precise locator used for the map pin only (a Plus Code, a "lat,lng" string,
@@ -11,10 +13,12 @@ export interface Location {
   mapQuery?: string;
   phone: string;
   email: string;
-  coordinates?: { lat: number; lng: number };
-  operatingHours?: string;
+  coordinates: { lat: number; lng: number } | null;
+  operatingHours: string;
   description: string;
   amenities: string[];
+  customAmenities?: { name: string; description: string }[];
+  amenityOverrides?: { id: string; name: string; description: string }[];
   workspaceTypes: WorkspaceSlug[];
   images: string[];
   nearbyLandmarks: string[];
@@ -23,7 +27,7 @@ export interface Location {
   seoDescription: string;
 }
 
-export type CitySlug = "salem" | "trichy" | "tirupur" | "erode" | "hosur" | "karaikudi";
+export type CitySlug = string;
 
 export interface City {
   slug: CitySlug;

@@ -1,83 +1,67 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { AdminError } from "./errors";
+import {
+  assertVersion,
+  mutateContent,
+  readContent,
+  storageConfigured,
+} from "@/lib/cms/repository";
+import { assetStorageConfigured, storeAssets } from "@/lib/cms/assets";
 import type { Client } from "@/lib/data/clients";
-import committed from "@/lib/data/clients.json";
+import type { ManagedClient } from "@/lib/cms/types";
 
-/** Hostinger stores the manifest, artwork and originals on a persistent volume. */
-export const clientDataDir = () => process.env.CLIENT_DATA_DIR || path.join(process.cwd(), ".local", "clients");
-export const canWrite = Boolean(process.env.CLIENT_DATA_DIR) || process.env.NODE_ENV !== "production";
-const manifestPath = () => path.join(clientDataDir(), "manifest.json");
-const validId = (id: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);
-
-export async function readClientsStrict(): Promise<Client[]> {
-  try {
-    const clients: unknown = JSON.parse(await fs.readFile(manifestPath(), "utf8"));
-    if (!Array.isArray(clients) || !clients.every((client) => client && typeof client.id === "string" && typeof client.logo === "string" && typeof client.name === "string")) {
-      throw new Error("Invalid client manifest");
-    }
-    return clients as Client[];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return committed as Client[];
-    throw error;
-  }
-}
-
-/** Rendering may fall back; mutations must never overwrite an unreadable list. */
-export async function readClients(): Promise<Client[]> {
-  try { return await readClientsStrict(); } catch { return committed as Client[]; }
-}
-
-// One Node process owns this volume. Serialize read/modify/write operations.
-let pending: Promise<unknown> = Promise.resolve();
-function mutate<T>(operation: () => Promise<T>): Promise<T> {
-  const result = pending.then(operation);
-  pending = result.catch(() => undefined);
-  return result;
-}
-
-async function writeClients(clients: Client[]) {
-  await fs.mkdir(clientDataDir(), { recursive: true });
-  const temporary = `${manifestPath()}.${randomUUID()}.tmp`;
-  const sorted = [...clients].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-  try {
-    await fs.writeFile(temporary, JSON.stringify(sorted, null, 2) + "\n", { mode: 0o600, flag: "wx" });
-    await fs.rename(temporary, manifestPath());
-  } finally {
-    await fs.rm(temporary, { force: true });
-  }
-}
-
-export async function saveLogo(entry: Client, webp: Buffer, source?: { bytes: Buffer; ext: string }) {
-  if (!canWrite) throw new Error("Client storage is not configured");
-  if (!validId(entry.id)) throw new Error("Invalid client identifier");
-  return mutate(async () => {
-    const clients = await readClientsStrict();
-    // Immutable names keep image caches from hiding replacement artwork.
-    const filename = `${entry.id}-${randomUUID()}.webp`;
-    const images = path.join(clientDataDir(), "images");
-    await fs.mkdir(images, { recursive: true });
-    await fs.writeFile(path.join(images, filename), webp, { mode: 0o600, flag: "wx" });
-    if (source) {
-      const originals = path.join(clientDataDir(), "originals");
-      await fs.mkdir(originals, { recursive: true });
-      const ext = /^[a-z0-9]{1,10}$/.test(source.ext) ? source.ext : "bin";
-      await fs.writeFile(path.join(originals, `${filename}.${ext}`), source.bytes, { mode: 0o600, flag: "wx" });
-    }
-    const stored = { ...entry, logo: `/media/clients/${filename}` };
-    await writeClients([...clients.filter((client) => client.id !== entry.id), stored]);
-    return stored;
+export const canWrite = () => storageConfigured() && assetStorageConfigured();
+export const readClientsStrict = async () => (await readContent()).clients;
+export async function saveLogo(
+  entry: Client,
+  webp: Buffer,
+  source: Buffer,
+  expected: string,
+): Promise<ManagedClient> {
+  if (!canWrite())
+    throw new AdminError(
+      "Configure the CMS database and image storage before uploading.",
+      503,
+    );
+  const before = (await readContent()).clients.find((c) => c.id === entry.id);
+  assertVersion(before, expected);
+  // Check conflicts before uploading. A later conflict leaves only unreferenced
+  // immutable files; it can never replace another client's existing artwork.
+  const [logo, original] = await storeAssets([
+    { bytes: webp },
+    { bytes: source, original: true },
+  ]);
+  const stored: ManagedClient = {
+    ...entry,
+    logo,
+    source: original,
+    version: randomUUID(),
+    status: "published",
+  };
+  await mutateContent((content) => {
+    assertVersion(
+      content.clients.find((c) => c.id === entry.id),
+      expected,
+    );
+    content.clients = [
+      ...content.clients.filter((c) => c.id !== entry.id),
+      stored,
+    ].sort((a, b) => a.name.localeCompare(b.name));
   });
+  return stored;
 }
-
-export async function removeLogo(id: string) {
-  if (!canWrite) throw new Error("Client storage is not configured");
-  if (!validId(id)) return false;
-  return mutate(async () => {
-    const clients = await readClientsStrict();
-    if (!clients.some((client) => client.id === id)) return false;
-    await writeClients(clients.filter((client) => client.id !== id));
-    // Retain immutable images and originals for recovery and cached pages.
-    return true;
+export async function setLogoStatus(
+  id: string,
+  expected: string,
+  status: "published" | "archived",
+) {
+  let stored: ManagedClient | undefined;
+  await mutateContent((content) => {
+    const current = content.clients.find((c) => c.id === id);
+    if (!current) throw new AdminError("This logo no longer exists.", 404);
+    assertVersion(current, expected);
+    stored = { ...current, status, version: randomUUID() };
+    content.clients = content.clients.map((c) => (c.id === id ? stored! : c));
   });
+  return stored!;
 }

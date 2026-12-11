@@ -1,4 +1,3 @@
-import { cities, cityNames, locations, getLocationsByCity } from "@/lib/data/locations";
 import type { FAQItem } from "@/lib/types";
 
 export const faqs: FAQItem[] = [
@@ -6,13 +5,13 @@ export const faqs: FAQItem[] = [
   {
     question: "What is NammaOffice?",
     answer:
-      `NammaOffice is a premium coworking and managed office space provider with ${locations.length} centres across ${cityNames} in Tamil Nadu. We offer a range of workspace solutions including private cabins, open desks, cubicles, meeting halls, business lounges, and fully managed offices.`,
+      "NammaOffice is a premium coworking and managed office space provider with a growing network of centres. We offer a range of workspace solutions including private cabins, open desks, cubicles, meeting halls, business lounges, and fully managed offices.",
     category: "general",
   },
   {
     question: "What are your operating hours?",
     answer:
-      "Most NammaOffice centres are open Monday to Saturday from 8:00 AM to 9:00 PM. Please confirm visiting hours with your preferred centre. Members with 24/7 access plans can access their private cabins or managed offices round the clock using biometric entry.",
+      "Opening hours are listed on each centre’s location page. Contact your centre to confirm access outside regular hours and the access included in your plan.",
     category: "general",
   },
   {
@@ -56,16 +55,13 @@ export const faqs: FAQItem[] = [
   {
     question: "How many NammaOffice centres are there?",
     answer:
-      `We have ${locations.length} centres across ${cities.length} cities - ${cities.map((city) => {
-        const centres = getLocationsByCity(city.slug);
-        return `${centres.length} in ${city.name} (${centres.map((centre) => centre.name).join(", ")})`;
-      }).join("; ")}. Find the full addresses and directions on our Locations page.`,
+      "Our Locations page lists every currently published NammaOffice centre, grouped by city, with its current address and contact details.",
     category: "locations",
   },
   {
     question: "Can I use multiple NammaOffice locations with one membership?",
     answer:
-      "Yes. Our multi-location plans allow you to access coworking facilities across participating centres. Ask our team about the All-City Pass and confirm availability at your preferred locations.",
+      "Yes. Our multi-location plans allow you to access coworking facilities across our centres. Ask our team about our All-City Pass that gives you open desk access at any NammaOffice location in our network.",
     category: "locations",
   },
   {
@@ -84,7 +80,7 @@ export const faqs: FAQItem[] = [
   {
     question: "Do you provide virtual office services?",
     answer:
-      "Yes, we offer virtual office plans that include a prestigious business address, mail handling, and phone answering services. Ideal for businesses that need a professional presence in Salem, Trichy, or Tirupur without a physical workspace.",
+      "Yes, we offer virtual office plans that include a prestigious business address, mail handling, and phone answering services. Ideal for businesses that need a professional presence without a physical workspace. Contact the team to confirm availability at your preferred centre.",
     category: "services",
   },
   {

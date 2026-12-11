@@ -1,3 +1,4 @@
+import { readPublicForm, formError } from "@/lib/forms/server";
 import { NextResponse } from "next/server";
 import { submitToZohoFormJson, uploadZohoFile } from "@/lib/zoho";
 import { phoneDigits } from "@/lib/forms/validators";
@@ -26,7 +27,7 @@ const REQUIRED = [
 
 export async function POST(request: Request) {
   try {
-    const fd = await request.formData();
+    const fd = await readPublicForm(request);
     const data = Object.fromEntries(
       Array.from(fd.entries()).filter(([, v]) => typeof v === "string")
     ) as Record<string, string>;
@@ -116,6 +117,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("Vendor onboarding error:", err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return formError(err);
   }
 }

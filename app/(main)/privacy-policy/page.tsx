@@ -1,12 +1,12 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { HeroBanner } from "@/components/sections/HeroBanner";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
-  alternates: { canonical: "/privacy-policy" },
-  description:
-    "NammaOffice Privacy Policy - how we collect, use, and protect your personal information.",
-};
+  description: "NammaOffice Privacy Policy - how we collect, use, and protect your personal information.",
+  path: "/privacy-policy",
+});
 
 const sections = [
   {

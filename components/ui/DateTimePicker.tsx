@@ -100,9 +100,11 @@ export function DateTimePicker({
 
   // Re-sync viewingDate when the controlled value changes externally
   // (e.g. parent re-mounts the form with a saved draft).
-  useEffect(() => {
+  const [previousValue, setPreviousValue] = useState(value);
+  if (previousValue !== value) {
+    setPreviousValue(value);
     if (parsed) setViewingDate(stripTime(parsed));
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   // Close on outside click + ESC
   useEffect(() => {
@@ -224,14 +226,15 @@ export function DateTimePicker({
           onClick={() => setOpen((o) => !o)}
           aria-haspopup="dialog"
           aria-expanded={open}
-          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${fieldId}-error` : undefined}
+          data-invalid={error ? "true" : undefined}
           className={cn(
             "w-full flex items-center justify-between gap-3 rounded-brand border bg-[#fbfaf6] px-4 py-3.5 text-left text-[15px] font-sans transition-all duration-200",
             "hover:bg-white hover:border-warm-charcoal/25",
             open
               ? "bg-white border-warm-charcoal/35 shadow-[0_0_0_4px_rgba(184,85,58,0.10)]"
               : "border-warm-border",
-            display ? "text-warm-charcoal" : "text-warm-charcoal/45",
+            display ? "text-warm-charcoal" : "text-warm-charcoal/65",
             error && "border-red-400 bg-red-50/30",
           )}
         >
@@ -390,7 +393,7 @@ export function DateTimePicker({
           {hint}
         </p>
       )}
-      {error && <p className="text-[13px] text-red-500 font-sans">{error}</p>}
+      {error && <p id={`${fieldId}-error`} className="text-[13px] text-red-500 font-sans">{error}</p>}
     </div>
   );
 }

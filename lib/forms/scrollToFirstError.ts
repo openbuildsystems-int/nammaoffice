@@ -10,7 +10,7 @@ interface LenisLike {
 }
 
 /**
- * Scroll the first invalid field (first `[aria-invalid="true"]` in DOM order,
+ * Scroll the first invalid field (first `[aria-invalid="true"]` or `[data-invalid="true"]` in DOM order,
  * which is the topmost one) into view and focus it.
  *
  * Lenis-aware: the site mounts Lenis at the app root and exposes it as
@@ -29,19 +29,20 @@ interface LenisLike {
  *    away). A 0ms timeout runs after React commits and fires regardless of
  *    tab visibility.
  */
-export function scrollToFirstError() {
+export function focusFormElement(el: HTMLElement) {
+  const lenis = (window as unknown as { __lenis?: LenisLike }).__lenis;
+  const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET);
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+  else window.scrollTo({ top: y, behavior: "instant" });
+  const target = el.querySelector<HTMLElement>("[data-error-focus]") ?? (el.matches("input,select,textarea,button,[tabindex]") ? el : el.querySelector<HTMLElement>("button,input,select,textarea,[tabindex]"));
+  target?.focus({ preventScroll: true });
+}
+
+export function scrollToFirstError(root: ParentNode | null = null) {
   if (typeof window === "undefined") return;
   setTimeout(() => {
-    const el = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+    const el = (root ?? document).querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]');
     if (!el) return;
-    const lenis = (window as unknown as { __lenis?: LenisLike }).__lenis;
-    const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET);
-    if (lenis) {
-      lenis.scrollTo(y, { immediate: true, force: true });
-    } else {
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-    // Focus without a native scroll jump that would fight Lenis.
-    el.focus({ preventScroll: true });
+    focusFormElement(el);
   }, 0);
 }

@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { HeroBanner } from "@/components/sections/HeroBanner";
+import styles from "./FormPageShell.module.css";
 
 interface FormPageShellProps {
   eyebrow: string;
@@ -30,7 +31,7 @@ export function FormPageShell({
                 {intro}
               </p>
             )}
-            <div className="rounded-2xl bg-white border border-[var(--color-border)] shadow-[var(--shadow-brand)] p-6 md:p-10 lg:p-12">
+            <div className={`${styles.card} rounded-2xl bg-white border border-[var(--color-border)] shadow-[var(--shadow-brand)] p-6 md:p-10 lg:p-12`}>
               {children}
             </div>
           </div>

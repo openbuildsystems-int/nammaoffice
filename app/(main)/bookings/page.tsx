@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { BookingsForm } from "@/components/forms/BookingsForm";
 import { ZohoFormEmbed } from "@/components/forms/ZohoFormEmbed";
@@ -5,12 +6,11 @@ import { FormPageShell } from "@/components/sections/FormPageShell";
 import { embedUrlFor } from "@/lib/forms/mode";
 import { Phone } from "lucide-react";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/bookings" },
+export const metadata: Metadata = pageMetadata({
   title: "Meeting Hall & Gate Pass Bookings",
-  description:
-    "Book a meeting hall or boardroom at supported NammaOffice centres, or request a gate pass for TIDEL NEO Salem and Tirupur.",
-};
+  description: "Book a meeting hall, boardroom, or request a gate pass at participating NammaOffice centres.",
+  path: "/bookings",
+});
 
 export default function BookingsPage() {
   const embed = embedUrlFor("bookings");
@@ -30,7 +30,7 @@ export default function BookingsPage() {
           </p>
           <a
             href="tel:+919092109213"
-            className="mt-4 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-[var(--color-gold)] text-[var(--color-navy-deep)] text-[14px] font-semibold hover:bg-[var(--color-gold-deep)] hover:text-white transition-colors"
+            className="mt-4 inline-flex items-center gap-2 h-11 px-5 rounded-full bg-[var(--color-gold)] text-white text-[14px] font-semibold hover:bg-[var(--color-gold-deep)] hover:text-white transition-colors"
           >
             <Phone className="w-4 h-4" strokeWidth={2} />
             +91 9092109213

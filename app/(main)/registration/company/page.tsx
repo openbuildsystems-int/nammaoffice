@@ -1,15 +1,15 @@
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { CompanyRegistrationForm } from "@/components/forms/CompanyRegistrationForm";
 import { ZohoFormEmbed } from "@/components/forms/ZohoFormEmbed";
 import { FormPageShell } from "@/components/sections/FormPageShell";
 import { embedUrlFor } from "@/lib/forms/mode";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/registration/company" },
+export const metadata: Metadata = pageMetadata({
   title: "Company Registration",
-  description:
-    "Register your company with NammaOffice - Private Limited, LLP, Partnership, Sole Proprietorship, or OPC. End-to-end filing assistance.",
-};
+  description: "Register your company with NammaOffice - Private Limited, LLP, Partnership, Sole Proprietorship, or OPC. End-to-end filing assistance.",
+  path: "/registration/company",
+});
 
 export default function CompanyRegistrationPage() {
   const embed = embedUrlFor("company");
