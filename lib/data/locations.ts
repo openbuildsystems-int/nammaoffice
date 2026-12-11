@@ -1,4 +1,4 @@
-import { salemTidelPhotos, ssTowersPhotos, erodePhotos, tirupurPhotos, karaikudiPhotos } from "@/lib/data/location-photos";
+import { salemTidelPhotos, ssTowersPhotos, erodePhotos, tirupurPhotos, karaikudiPhotos, coimbatorePhotos } from "@/lib/data/location-photos";
 import type { City, CitySlug, Location } from "@/lib/types";
 import { wix, tidelSalemGallery, tidelTirupurGallery, ashaGrandGallery, anushkaGallery, rajeshwariGallery, balajiGallery, texvalleyGallery, ipodGallery, hosurGallery } from "@/lib/data/wix-pool";
 
@@ -86,6 +86,17 @@ export const cities: City[] = [
     seoTitle: "NammaOffice Karaikudi | TIDEL NEO, T. Soorakudi",
     seoDescription:
       "Find NammaOffice at 2nd Floor, TIDEL NEO, T. Soorakudi, Karaikudi - 630002. View the address, get directions and contact our team.",
+  },
+  {
+    slug: "coimbatore",
+    name: "Coimbatore",
+    tagline: "Find us at ECONXT-NNS",
+    description: "Visit NammaOffice on the 2nd floor of the ECONXT-NNS building in Nehru Nagar West, Kalapatti Main Road, Coimbatore. Contact our team to discuss your workspace requirements and arrange a visit.",
+    seoContent: "Looking for a workspace in Coimbatore? Find NammaOffice at the ECONXT-NNS building, 2nd Floor, Nehru Nagar West, Kalapatti Main Road, Coimbatore - 641014. Explore the centre photos, get directions and contact our team for availability.",
+    image: coimbatorePhotos[0],
+    centreCount: 1,
+    seoTitle: "NammaOffice Coimbatore | ECONXT-NNS, Kalapatti Main Road",
+    seoDescription: "Visit NammaOffice in Coimbatore at ECONXT-NNS, 2nd Floor, Nehru Nagar West, Kalapatti Main Road, 641014. View photos and get directions.",
   },
 ];
 
@@ -524,6 +535,25 @@ export const locations: Location[] = [
     seoTitle: "NammaOffice TIDEL NEO, Karaikudi | Address & Directions",
     seoDescription:
       "Find NammaOffice at 2nd Floor, TIDEL NEO, T. Soorakudi, Karaikudi - 630002. View the address, get directions and contact our team.",
+  },
+  {
+    slug: "econxt-nns",
+    name: "ECONXT-NNS",
+    city: "coimbatore",
+    address: "Namma Office Private Limited, ECONXT-NNS building, 2nd Floor, Nehru Nagar West, Kalapatti Main Road, Coimbatore, 641014",
+    mapQuery: "ECONXT-NNS building, Nehru Nagar West, Kalapatti Main Road, Coimbatore 641014",
+    phone: "+91 9092109213",
+    email: "info@nammaoffice.com",
+    coordinates: null,
+    operatingHours: "Contact us for visiting hours",
+    description: "Find NammaOffice on the 2nd floor of the ECONXT-NNS building in Nehru Nagar West, Kalapatti Main Road, Coimbatore. Explore the workspace photos and contact our team for availability and visits.",
+    amenities: [],
+    workspaceTypes: [],
+    images: [...coimbatorePhotos],
+    nearbyLandmarks: [],
+    nearbyFacilities: [],
+    seoTitle: "NammaOffice ECONXT-NNS, Coimbatore | Photos & Directions",
+    seoDescription: "NammaOffice at ECONXT-NNS, 2nd Floor, Nehru Nagar West, Kalapatti Main Road, Coimbatore 641014. See workspace photos and get directions.",
   },
 ];
 
