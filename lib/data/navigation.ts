@@ -29,10 +29,10 @@ export const navigation: NavItem[] = [
   { label: "Amenities", href: "/#amenities" },
   { label: "Franchise", href: "/franchise" },
   {
-    label: "Explore",
+    label: "Tier2 Rising",
     href: "/opportunities",
     children: [
-      { label: "Opportunities", href: "/opportunities", description: "Find a job, post a role and manage your applications.", icon: "Briefcase" },
+      { label: "Back To Roots - Job Opportunities", href: "/opportunities", description: "Find a job, post a role and manage your applications.", icon: "Briefcase" },
       { label: "SheRise - Workspaces for Women", href: "/sherise", description: "Space for women to work, build and lead.", icon: "Building2" },
       { label: "iShoot - Podcast Studio", href: "/ishoot", description: "A space for podcasts, conversations and live commerce.", icon: "Mic" },
     ],
