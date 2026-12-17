@@ -95,7 +95,7 @@ try{
  const replacement=await upload(seeker,'Replacement future resume');profile=await seeker.json<Profile>(api+'/profile',200,'Update private profile','PUT',{revision:profile.revision,data:profileData('Updated candidate'),resumeId:replacement.id});
  eq((await publisher.json<Application>(staff+'/applications/'+applicationId)).profile_snapshot.name,'Original candidate','Submitted profile does not change');
  eq(Buffer.from(await(await publisher.call(staff+'/applications/'+applicationId+'/resume')).arrayBuffer()),first.bytes,'Submitted resume does not change');
- await seeker.json(api+'/jobs/'+secondJob.id+'/apply',201,'Apply to another opportunity with updated resume','POST',{profileRevision:profile.revision,jobRevision:secondJob.published_revision,consent:true});
+ const secondApplication=await seeker.json<{id:string}>(api+'/jobs/'+secondJob.id+'/apply',201,'Apply to another opportunity with updated resume','POST',{profileRevision:profile.revision,jobRevision:secondJob.published_revision,consent:true});
  eq((await publisher.json<{total:number}>(staff+'/applications?companyId='+c.id)).total,2,'Poster sees applicants across their own postings');
  job=await publisher.json<Job>(staff+'/jobs/'+job.id,200,'Save private job edits','PUT',{companyId:c.id,revision:job.revision,data:{...jobData,title:'PRIVATE '+prefix},publish:false});
  eq((await(await anon.call('/opportunities/jobs/'+job.slug)).text()).includes('PRIVATE '+prefix),false,'Draft edits are not public');
@@ -121,6 +121,18 @@ try{
  await publisher.json(staff+'/jobs/'+job.id+'/close',200,'Approved poster closes opportunity','POST',{revision:job.revision});
  await expected(await second.call(api+'/jobs/'+job.id+'/apply','POST',{profileRevision:0,jobRevision:job.published_revision,consent:true}),410,'Closed opportunity cannot accept applications');
  await expected(await anon.call('/opportunities/jobs/'+job.slug),200,'Closed role retains its reference page');
+ const deletionPath=staff+'/jobs/'+secondJob.id, payload={revision:secondJob.revision};
+ await expected(await colleague.call(deletionPath,'DELETE',payload),403,'Other staff cannot delete the posting');
+ await expected(await seeker.call(api+'/jobs/'+secondJob.id,'DELETE',payload),403,'Applicants cannot delete the posting');
+ await expected(await admin.call(deletionPath,'DELETE',{revision:secondJob.revision+1}),409,'Deletion checks revision');
+ await expected(await admin.call(deletionPath,'DELETE',payload),200,'Admin can remove a live posting');
+ await expected(await admin.call(deletionPath),404,'Deleted job cannot be opened in admin');
+ await expected(await publisher.call(deletionPath,'PUT',{companyId:c.id,...payload,data:jobData,publish:true}),404,'Deleted job cannot be republished');
+ eq((await admin.json<{total:number}>(staff+'/jobs?q='+encodeURIComponent(secondJob.draft.title))).total,0,'Removed from job list');
+ await expected(await second.call(api+'/jobs/'+secondJob.id+'/apply','POST',{profileRevision:0,jobRevision:secondJob.published_revision,consent:true}),410,'Deleted job cannot accept applications');
+ await expected(await seeker.call(api+'/applications/'+secondApplication.id),200,'Applicant retains submission');
+ await expected(await publisher.call(staff+'/applications/'+secondApplication.id+'/resume'),200,'Poster retains resume access');
+ await expected(await publisher.call(staff+'/jobs/'+incomplete.id,'DELETE',{revision:incomplete.revision}),200,'Original poster can delete a draft');
  await expected(await publisher.call(staff+'/users/'+accounts.seeker.id+'/status','POST',{disabled:true,note:'Denied'}),403,'Posting grant cannot suspend applicants');
  await admin.json(staff+'/users/'+accounts.outsider.id+'/status',200,'Admin suspends public account','POST',{disabled:true,note:'Local verification'});await expected(await outsider.call(api+'/bootstrap'),401,'Disabled public session is rejected');
  const notifications=(await db.query("SELECT staff_id,user_id FROM portal_mail WHERE kind='application' AND dedupe_key LIKE $1",['application:'+applicationId+':%'])).rows;eq(notifications,[{staff_id:config.users.member2.id,user_id:null}],'Only original poster receives applicant alert');

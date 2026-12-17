@@ -27,6 +27,7 @@ export async function portalAPI(request:Request,path:string[],actor:PortalActor)
    if(!id&&method==='POST')return response(await store.saveJob(actor,await data()),201);
    if(id&&!action&&method==='GET')return response(await store.getJob(actor,uuid()));
    if(id&&!action&&method==='PUT')return response(await store.saveJob(actor,{...await data(),id:uuid()}));
+   if(id&&!action&&method==='DELETE')return response(await store.deleteJob(actor,uuid(),z.object({revision:z.number().int().positive()}).parse(await data()).revision));
    if(action==='close'&&method==='POST')return response(await store.closeJob(actor,uuid(),z.object({revision:z.number().int().positive()}).parse(await data()).revision));
    if(action==='apply'&&method==='POST'&&actor.type==='portal'){await throttle('portal-apply:'+actor.user.id,30,3600);return response(await store.apply(actor.user,uuid(),await data()),201);}
   }

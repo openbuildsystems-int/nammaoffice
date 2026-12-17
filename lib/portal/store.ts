@@ -130,11 +130,11 @@ export async function removeMember(actor:PortalActor,companyId:string,userId:str
 const jobSelect=`SELECT j.*,c.name AS company_name,c.status AS company_status,c.is_demo,COALESCE(u.name,s.name,'Former account') AS poster_name,COALESCE(u.email,s.email,'') AS poster_email,(SELECT count(*)::int FROM portal_applications a WHERE a.job_id=j.id) AS application_count FROM portal_jobs j JOIN portal_companies c ON c.id=j.company_id LEFT JOIN portal_user u ON u.id=j.created_by LEFT JOIN "user" s ON s.id=j.staff_created_by`;
 function jobForActor(actor:PortalActor,job:Job):Job {
  const canReview=canReviewJobApplicants(actor,job)&&(actor.type==='staff'||job.company_status==='approved');
- return {...job,can_review_applications:canReview,application_count:canReview?job.application_count:undefined};
+ return {...job,can_delete:actor.type==='staff'&&canReview,can_review_applications:canReview,application_count:canReview?job.application_count:undefined};
 }
 export async function getJob(actor:PortalActor,id:string,db?:DB):Promise<Job>{
  if(!db)return transaction(async tx=>getJob(await lockPortalActor(tx,actor),id,tx));
- const {rows:[job]}=await db.query<Job>(jobSelect+' WHERE j.id=$1',[id]);if(!job)throw new StudioError('Job not found.',404);
+ const {rows:[job]}=await db.query<Job>(jobSelect+' WHERE j.id=$1 AND j.deleted_at IS NULL',[id]);if(!job)throw new StudioError('Job not found.',404);
  await companyAccess(db,actor,job.company_id);return jobForActor(actor,job);
 }
 export async function saveJob(actor:PortalActor,input:unknown){
@@ -156,6 +156,19 @@ export async function closeJob(actor:PortalActor,id:string,revision:number){retu
  await db.query('UPDATE portal_jobs SET status=\'closed\',revision=revision+1,updated_at=now() WHERE id=$1',[id]);await event(db,actor,'job.closed',{jobId:id,companyId:job.company_id});return {ok:true};
 });}
 
+export async function deleteJob(actor:PortalActor,id:string,revision:number){
+ return transaction(async db=>{
+  actor=await lockPortalActor(db,actor);
+  requireOpportunityPublisher(actor);
+  const job=await getJob(actor,id,db);
+  if(!job.can_delete)throw new StudioError('Only the original poster or an administrator can delete this job.',403);
+  if(job.revision!==revision)throw stale();
+  await db.query(`UPDATE portal_jobs SET status='closed',deleted_at=now(),updated_at=now(),revision=revision+1 WHERE id=$1`,[id]);
+  await event(db,actor,'job.deleted',{jobId:id,companyId:job.company_id},{revision});
+  return {ok:true};
+ });
+}
+
 export type ListOptions={page?:number;q?:string;status?:string;companyId?:string;jobId?:string};
 async function paginated<T extends import('pg').QueryResultRow>(select:string,from:string,where:string,values:unknown[],page=1,order='created_at DESC',db:DB=pool){
  const {rows:[{total}]}=await db.query<{total:number}>('SELECT count(*)::int AS total '+from+' WHERE '+where,values);const pages=Math.max(1,Math.ceil(total/20)),current=Math.max(1,Math.min(pages,page));
@@ -165,7 +178,7 @@ export async function listJobs(actor:PortalActor,o:ListOptions={}){return transa
  actor=await lockPortalActor(db,actor);
  if(actor.type==='portal'&&!o.companyId)throw new StudioError('Choose a company.',422);if(o.companyId)await companyAccess(db,actor,o.companyId);
  const from=jobSelect.slice(jobSelect.indexOf(' FROM portal_jobs'));
- const result=await paginated<Job>(jobSelect.slice(0,jobSelect.indexOf(' FROM portal_jobs')),from,'($1::uuid IS NULL OR j.company_id=$1) AND ($2=\'\' OR j.status=$2) AND ($3=\'\' OR j.draft->>\'title\' ILIKE $3) AND (NOT $4::boolean OR c.is_demo)',[o.companyId??null,o.status??'',o.q?'%'+literal(o.q)+'%':'',isPortalDemoEmail(actor.user.email)],o.page,'j.created_at DESC,j.id',db);
+ const result=await paginated<Job>(jobSelect.slice(0,jobSelect.indexOf(' FROM portal_jobs')),from,'j.deleted_at IS NULL AND ($1::uuid IS NULL OR j.company_id=$1) AND ($2=\'\' OR j.status=$2) AND ($3=\'\' OR j.draft->>\'title\' ILIKE $3) AND (NOT $4::boolean OR c.is_demo)',[o.companyId??null,o.status??'',o.q?'%'+literal(o.q)+'%':'',isPortalDemoEmail(actor.user.email)],o.page,'j.created_at DESC,j.id',db);
  return {...result,items:result.items.map(job=>jobForActor(actor,job))};
 });}
 export async function listCompanies(actor:PortalActor,o:ListOptions={}){
@@ -179,7 +192,7 @@ export async function publicJobs(o:{q?:string;city?:string;mode?:string;type?:st
     sum(coalesce((j.published->>'openings')::bigint,1)) OVER () AS total_openings`,'FROM portal_jobs j JOIN portal_companies c ON c.id=j.company_id',`j.status='published' AND c.status='approved' AND (j.closes_at IS NULL OR j.closes_at>now()) AND ($1='' OR concat_ws(' ',j.published->>'title',j.published->>'description',j.published->>'skills',c.name) ILIKE $1) AND ($2='' OR j.published->>'city' ILIKE $2) AND ($3='' OR j.published->>'workMode'=$3) AND ($4='' OR j.published->>'employmentType'=$4)`,[o.q?'%'+literal(o.q)+'%':'',o.city?'%'+literal(o.city)+'%':'',o.mode??'',o.type??''],o.page,'j.published_at DESC,j.id');
  return {...result,totalOpenings:Number(result.items[0]?.total_openings??0)};
 }
-export async function publicJob(slug:string){const [job]=await query<{id:string;slug:string;company_id:string;company_name:string;company_website:string;company_description:string;is_demo:boolean;published:Job['draft'];published_revision:number;status:string;accepting:boolean;published_at:string}>(`SELECT j.id,j.slug,j.company_id,c.name AS company_name,c.is_demo,c.data->>'website' AS company_website,c.data->>'description' AS company_description,j.published,j.published_revision,j.status,j.published_at,(j.status='published' AND (j.closes_at IS NULL OR j.closes_at>now())) AS accepting FROM portal_jobs j JOIN portal_companies c ON c.id=j.company_id WHERE j.slug=$1 AND j.published IS NOT NULL AND c.status='approved'`,[slug]);return job??null;}
+export async function publicJob(slug:string){const [job]=await query<{id:string;slug:string;company_id:string;company_name:string;company_website:string;company_description:string;is_demo:boolean;published:Job['draft'];published_revision:number;status:string;accepting:boolean;published_at:string}>(`SELECT j.id,j.slug,j.company_id,c.name AS company_name,c.is_demo,c.data->>'website' AS company_website,c.data->>'description' AS company_description,j.published,j.published_revision,j.status,j.published_at,(j.status='published' AND (j.closes_at IS NULL OR j.closes_at>now())) AS accepting FROM portal_jobs j JOIN portal_companies c ON c.id=j.company_id WHERE j.slug=$1 AND j.deleted_at IS NULL AND j.published IS NOT NULL AND c.status='approved'`,[slug]);return job??null;}
 export async function apply(user:PortalUser,jobId:string,input:unknown){
  const p=z.object({profileRevision:versionSchema,jobRevision:versionSchema,consent:z.literal(true),coverNote:z.string().trim().max(3000).default('')}).parse(input);
  return transaction(async db=>{
@@ -253,7 +266,7 @@ export async function portalMetrics(actor:PortalActor,days=30){
  (SELECT count(*)::int FROM portal_profiles WHERE user_id IN (SELECT id FROM users)) AS job_seekers,(SELECT count(DISTINCT m.user_id)::int FROM portal_memberships m JOIN companies c ON c.id=m.company_id WHERE m.active) AS hiring_users,
  (SELECT count(*)::int FROM companies) AS companies,(SELECT count(*)::int FROM companies WHERE status='pending') AS pending_companies,
  (SELECT count(*)::int FROM jobs j JOIN companies c ON c.id=j.company_id WHERE j.status='published' AND c.status='approved' AND (j.closes_at IS NULL OR j.closes_at>now())) AS live_jobs,
- (SELECT count(*)::int FROM jobs) AS total_jobs,(SELECT count(*)::int FROM applications) AS total_applications,
+ (SELECT count(*)::int FROM jobs WHERE deleted_at IS NULL) AS total_jobs,(SELECT count(*)::int FROM applications) AS total_applications,
  (SELECT count(*)::int FROM users,period WHERE "createdAt">=start) AS signups,
  (SELECT count(*)::int FROM events,period WHERE kind='login' AND created_at>=start) AS login_events,
  (SELECT count(*)::int FROM logged) AS unique_logins,
