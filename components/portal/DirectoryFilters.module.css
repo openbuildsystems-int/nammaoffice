@@ -74,3 +74,22 @@
 @media (max-width: 600px) {
   .filters { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  color: var(--p-muted);
+  font-size: 1rem;
+}
+.summary strong {
+  color: var(--p-accent);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.openings {
+  color: var(--p-accent);
+  font-weight: 700;
+}

@@ -16,12 +16,25 @@ export const profileSchema = z.object({
   portfolio:url,linkedin:url,availability:text(200).default(''),workMode:z.enum(workModes).default('On-site'),
 });
 export type ProfileData=z.infer<typeof profileSchema>;
+const companyWebsite = text(400).default('').transform(value => {
+  if (!value || /^https?:\/\//i.test(value)) return value;
+  return 'https://' + value;
+}).pipe(url.removeDefault()).refine(value => {
+  if (!value) return true;
+  if (!/^https?:\/\/[^/\\\s]/i.test(value) || value.includes('\\')) return false;
+  try {
+    const {hostname} = new URL(value);
+    return hostname.includes('.') && hostname.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
+  } catch { return false; }
+}, 'Enter a company website such as example.com.');
+
 export const companySchema = z.object({
-  name:text(160).min(2,'Enter the company name.'),website:url,description:text(5000).min(20,'Describe the company in at least 20 characters.'),
+  name:text(160).min(2,'Enter the company name.'),website:companyWebsite,description:text(5000).min(20,'Describe the company in at least 20 characters.'),
   city:text(100).min(2,'Enter the company location.'),contactEmail:z.email().max(254).transform(s=>s.toLowerCase()),contactPhone:phone,
 });
 export type CompanyData=z.infer<typeof companySchema>;
 export const jobSchema = z.object({
+  openings:z.number().int().positive().default(1),
   title:text(160).min(3,'Enter a job title.'),department:text(100).default(''),city:text(100).min(2,'Enter the job location or Remote.'),
   workMode:z.enum(workModes),employmentType:z.enum(employmentTypes),
   description:text(15000).min(50,'Describe the role in at least 50 characters.'),requirements:text(10000).min(20,'Add the requirements.'),benefits:text(5000).default(''),
@@ -52,4 +65,4 @@ export function portalEntryDestination(returnTo?:string){
  return target&&target!=='/portal'?target:'/portal/profile';
 }
 export const deadlineAt=(date:string)=>date?new Date(date+'T23:59:59+05:30'):null;
-export const blankJob:JobData={title:'',department:'',city:'',workMode:'On-site',employmentType:'Full-time',description:'',requirements:'',benefits:'',skills:[],experienceMin:0,experienceMax:5,salaryMin:null,salaryMax:null,salaryPeriod:'year',deadline:''};
+export const blankJob:JobData={openings:1,title:'',department:'',city:'',workMode:'On-site',employmentType:'Full-time',description:'',requirements:'',benefits:'',skills:[],experienceMin:0,experienceMax:5,salaryMin:null,salaryMax:null,salaryPeriod:'year',deadline:''};

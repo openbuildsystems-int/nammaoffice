@@ -28,7 +28,7 @@ export default async function Page({params}:Props){
     </section>
     <div className="p-topline p-job-heading">
       <div><p className="p-eyebrow">The role</p><h1>{d.title}</h1>
-        <div className="p-job-meta"><span>{d.city}</span><span>{d.workMode}</span><span>{d.employmentType}</span>{d.department&&<span>{d.department}</span>}</div>
+        <div className="p-job-meta"><span>{d.openings??1} {(d.openings??1)===1?'opening':'openings'}</span><span>{d.city}</span><span>{d.workMode}</span><span>{d.employmentType}</span>{d.department&&<span>{d.department}</span>}</div>
       </div>
       {job.accepting?<Link className="p-button primary" href={'/portal/apply/'+job.slug}>I&apos;m interested</Link>:<span className="p-badge">Applications closed</span>}
     </div>

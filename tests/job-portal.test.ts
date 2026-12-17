@@ -39,6 +39,17 @@ test('public sign-in keeps applicant destinations and never offers a posting rol
 });
 test('profile and company links exclude executable schemes and credential-bearing links',()=>{
  const company={name:'Example company',city:'Salem',description:'A company description long enough for review.',contactEmail:'TEAM@EXAMPLE.COM'};
- for(const website of ['javascript:alert(1)','data:text/html,hi','https://password:secret@example.com'])assert.equal(companySchema.safeParse({...company,website}).success,false);
+ for(const [website,expected] of [[' lykspire.com ','https://lykspire.com'],['www.example.com/jobs','https://www.example.com/jobs'],['http://example.com','http://example.com'],['','']]){
+  assert.equal(companySchema.parse({...company,website}).website,expected);
+ }
+ for(const website of ['invalid','bad domain.com','ftp://example.com','user@example.com','javascript:alert(1)','data:text/html,hi','https://password:secret@example.com'])assert.equal(companySchema.safeParse({...company,website}).success,false);
  assert.equal(companySchema.parse({...company,website:'https://example.com'}).contactEmail,'team@example.com');
+});
+
+test('new and legacy jobs default to one opening and require positive whole counts',()=>{
+ for(const schema of [jobDraftSchema,jobSchema]){
+  assert.equal(schema.parse({...job,openings:undefined}).openings,1);
+  assert.equal(schema.parse({...job,openings:8}).openings,8);
+  for(const openings of [0,-2,1.5,null,'3'])assert.equal(schema.safeParse({...job,openings}).success,false);
+ }
 });
